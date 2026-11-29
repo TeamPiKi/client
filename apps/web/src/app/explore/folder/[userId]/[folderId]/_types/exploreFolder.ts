@@ -5,6 +5,8 @@ export type GetExploreFolderResponseT = {
   name: string;
   wishes: {
     wishId: number;
+    saved: boolean;
+    savedWishId: number | null;
     item: ItemT;
   }[];
 };
