@@ -14,7 +14,8 @@ function ProfileSection() {
   const { userData } = useGetMe();
 
   return (
-    <section className="flex w-full flex-col">
+    <section className="flex w-full flex-col gap-3">
+      <h2 className="body-2-semibold text-text-neutral-secondary">내 프로필</h2>
       {/** 게스트는 계정이 없어 프로필 대신 로그인을 유도한다 */}
       {userData.identityType === 'GUEST' ? (
         <Link
