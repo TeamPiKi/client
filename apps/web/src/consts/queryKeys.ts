@@ -34,6 +34,8 @@ export const QUERY_KEYS = {
   },
   /** 탐색 */
   EXPLORE: {
+    /** 탐색 전체 */
+    ALL: ['explore'] as const,
     /** 토너먼트 1위 위시 목록 */
     WINNERS: ['explore', 'winners'] as const,
     FRIEND_WISHES: (friendId: string | null) => ['explore', 'friend-wishes', friendId] as const,
