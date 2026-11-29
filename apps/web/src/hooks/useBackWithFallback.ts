@@ -7,7 +7,21 @@ import { useCallback, useEffect } from 'react';
 type PikiHistoryStateT = { pikiDepth?: number };
 
 let currentDepth = 0;
-let lastHistoryLength: number | null = null;
+let pushCount = 0;
+let lastPushCount = 0;
+let isPushStatePatched = false;
+
+/** 뒤로 간 뒤 push 하면 history.length 가 그대로일 수 있어 push 횟수를 직접 센다 */
+const patchPushState = () => {
+  if (isPushStatePatched) return;
+  isPushStatePatched = true;
+
+  const originalPushState = window.history.pushState;
+  window.history.pushState = function pushState(...args) {
+    pushCount += 1;
+    return originalPushState.apply(this, args);
+  };
+};
 
 const readStampedDepth = () => {
   const state = window.history.state as PikiHistoryStateT | null;
@@ -23,22 +37,19 @@ export const useTrackAppHistoryDepth = () => {
   const pathname = usePathname();
 
   useEffect(() => {
+    patchPushState();
+
     const stampedDepth = readStampedDepth();
 
     if (stampedDepth !== null) {
       currentDepth = stampedDepth;
     } else {
-      /**
-       * push만 history.length가 증가하므로 길이 변화로 push/replace를 구분한다.
-       * replace만 이어진 진입은 깊이 0을 유지한다.
-       */
-      const isPushed = lastHistoryLength !== null && window.history.length > lastHistoryLength;
-
-      if (isPushed) currentDepth += 1;
+      /** replace만 이어진 진입은 깊이 0을 유지한다. */
+      if (pushCount > lastPushCount) currentDepth += 1;
       stampDepth(currentDepth);
     }
 
-    lastHistoryLength = window.history.length;
+    lastPushCount = pushCount;
   }, [pathname]);
 };
 
