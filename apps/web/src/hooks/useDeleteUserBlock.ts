@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { deleteUserBlock } from '@/apis/deleteUserBlock';
-import { QUERY_KEYS } from '@/consts/queryKeys';
 import { isGlobalNetError } from '@/utils/apiError';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
+import { invalidateUserRelationQueries } from '@/utils/invalidateUserRelationQueries';
 
 export const useDeleteUserBlock = ({
   onSuccess,
@@ -13,12 +13,10 @@ export const useDeleteUserBlock = ({
 
   const { mutate: deleteUserBlockMutation, isPending: isDeleteUserBlockPending } = useMutation({
     mutationFn: deleteUserBlock,
-    onSuccess: (_, userId) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.FRIEND.BLOCKED });
-      queryClient.invalidateQueries({ queryKey: ['explore'] });
+    onSuccess: async (_, userId) => {
+      await invalidateUserRelationQueries(queryClient, userId);
       toast.success('차단을 해제했어요.');
       onSuccess?.(userId);
-      return queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.DETAIL(userId) });
     },
     onError: error => {
       if (isGlobalNetError(error)) return;
