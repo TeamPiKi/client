@@ -40,8 +40,13 @@ export const usePatchMe = () => {
       });
     },
     onSuccess: async ({ id }) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE.DETAIL(id) });
-      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER.ME });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: QUERY_KEYS.PROFILE.DETAIL(id),
+          refetchType: 'all',
+        }),
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER.ME }),
+      ]);
     },
     onError: error => {
       if (isGlobalNetError(error)) return;
