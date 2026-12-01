@@ -74,7 +74,7 @@ test('내 위시로 담기를 누르면 담기를 요청하고 버튼을 비활�
 
   await copyRequest;
   await expect(page.getByText('내 위시에 상품을 담았어요')).toBeVisible();
-  await expect(page.getByRole('button', { name: '내 위시로 담기' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '이미 담은 위시예요' })).toBeDisabled();
 });
 
 test('이미 가진 상품이면 이미 있다고 안내한다', async ({ page, api }) => {
