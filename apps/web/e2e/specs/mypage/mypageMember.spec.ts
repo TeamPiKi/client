@@ -25,7 +25,7 @@ test('회원 마이페이지에 프로필과 계정 메뉴가 보이고 로그�
 
   await page.goto('/mypage');
 
-  await expect(page.getByRole('heading', { name: '마이' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '마이페이지' })).toBeVisible();
   await expect(page.getByText(MOCK_MEMBER_ME.nickname)).toBeVisible();
   await expect(page.getByText(MOCK_MEMBER_ME.email)).toBeVisible();
   await expect(page.getByRole('link', { name: '탈퇴하기' })).toBeVisible();

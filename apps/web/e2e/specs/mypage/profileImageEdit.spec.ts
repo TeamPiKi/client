@@ -1,4 +1,5 @@
 import { ENDPOINTS } from '@/consts/api';
+import { ROUTES } from '@/consts/route';
 
 import { expect, test } from '@e2e/fixtures/mockApiFixture';
 import { MOCK_MEMBER_ME } from '@e2e/mocks/me';
@@ -60,7 +61,7 @@ test('프로필 이미지를 고르면 크롭 에디터가 열리고, 완료하�
 
   await page.getByRole('button', { name: '수정하기' }).click();
 
-  await expect(page).toHaveURL(/\/mypage$/);
+  await expect(page).toHaveURL(ROUTES.PROFILE(MOCK_MEMBER_ME.id));
   expect(putContentType).toBe('image/jpeg');
   // JPEG SOI 마커 — presign contentType 과 실제 바이트가 일치해야 서버 USER-011 을 피한다
   expect(putBodyPrefixHex).toBe('ffd8ff');

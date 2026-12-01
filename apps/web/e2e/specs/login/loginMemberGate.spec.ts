@@ -14,7 +14,7 @@ test('회원이 redirect 를 담아 로그인에 들어오면 그 경로로 보�
 
   /** #708 회귀 방지 — redirect 파라미터가 홈으로 유실되지 않아야 한다 */
   await expect(page).toHaveURL(/\/mypage$/);
-  await expect(page.getByRole('heading', { name: '마이' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '마이페이지' })).toBeVisible();
 });
 
 test('회원이 redirect 없이 로그인에 들어오면 홈으로 보낸다', async ({ page, api }) => {
