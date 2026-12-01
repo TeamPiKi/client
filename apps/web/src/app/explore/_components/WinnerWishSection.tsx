@@ -30,13 +30,14 @@ function WinnerWishSection() {
             <Link
               href={ROUTES.EXPLORE_PICK(pickId)}
               data-scroll-anchor-id={`winner-${pickId}`}
-              onClick={event =>
+              onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 saveScrollAnchor(
                   { namespace: SCROLL_NAMESPACE.EXPLORE },
                   event.currentTarget,
                   `winner-${pickId}`
-                )
-              }
+                );
+              }}
               className="block"
             >
               <WinnerWishThumbnailCard item={item} preload={index < 3} />

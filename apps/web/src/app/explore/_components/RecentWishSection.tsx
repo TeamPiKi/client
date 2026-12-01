@@ -54,13 +54,14 @@ function RecentWishSection() {
             <Link
               href={ROUTES.EXPLORE_WISH(wishId)}
               data-scroll-anchor-id={`recent-${wishId}`}
-              onClick={event =>
+              onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 saveScrollAnchor(
                   { namespace: SCROLL_NAMESPACE.EXPLORE },
                   event.currentTarget,
                   `recent-${wishId}`
-                )
-              }
+                );
+              }}
               className="block"
             >
               <RecentWishGridCard item={item} />

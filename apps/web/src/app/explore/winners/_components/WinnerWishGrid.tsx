@@ -39,13 +39,14 @@ function WinnerWishGrid() {
               <Link
                 href={ROUTES.EXPLORE_PICK(pickId)}
                 data-scroll-anchor-id={pickId}
-                onClick={event =>
+                onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                   saveScrollAnchor(
                     { namespace: SCROLL_NAMESPACE.EXPLORE_WINNERS },
                     event.currentTarget,
                     String(pickId)
-                  )
-                }
+                  );
+                }}
                 className="block"
               >
                 <WinnerWishGridCard

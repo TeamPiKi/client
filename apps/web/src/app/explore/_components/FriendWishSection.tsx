@@ -29,13 +29,14 @@ function FriendWishSection() {
             <Link
               href={ROUTES.EXPLORE_WISH(wishId)}
               data-scroll-anchor-id={`friend-${wishId}`}
-              onClick={event =>
+              onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 saveScrollAnchor(
                   { namespace: SCROLL_NAMESPACE.EXPLORE },
                   event.currentTarget,
                   `friend-${wishId}`
-                )
-              }
+                );
+              }}
               className="block"
             >
               <FriendWishThumbnailCard item={item} friend={friend} />

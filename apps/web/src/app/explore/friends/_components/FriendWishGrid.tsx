@@ -56,9 +56,10 @@ function FriendWishGrid({ friendId }: FriendWishGridProps) {
             <Link
               href={ROUTES.EXPLORE_WISH(wishId)}
               data-scroll-anchor-id={wishId}
-              onClick={event =>
-                saveScrollAnchor(scrollRestoration, event.currentTarget, String(wishId))
-              }
+              onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                saveScrollAnchor(scrollRestoration, event.currentTarget, String(wishId));
+              }}
               className="block"
             >
               <FriendWishGridCard item={item} friend={friend} preload={index < PRELOAD_COUNT} />
