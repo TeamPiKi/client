@@ -5,7 +5,6 @@ import { QUERY_KEYS } from '@/consts/queryKeys';
 import { parseIdParam } from '@/utils/parseIdParam';
 import { getQueryClient } from '@/utils/queryClient';
 
-import ExploreDetailFrame from '../../_common/_components/ExploreDetailFrame';
 import { getExploreWish } from './_apis/getExploreWish';
 import ExploreWishContent from './_components/ExploreWishContent';
 
@@ -26,9 +25,7 @@ async function ExploreWishPage({ params }: ExploreWishPageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ExploreDetailFrame>
-        <ExploreWishContent wishId={wishId} />
-      </ExploreDetailFrame>
+      <ExploreWishContent wishId={wishId} />
     </HydrationBoundary>
   );
 }

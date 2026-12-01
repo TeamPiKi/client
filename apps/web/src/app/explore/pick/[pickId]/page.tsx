@@ -5,7 +5,6 @@ import { QUERY_KEYS } from '@/consts/queryKeys';
 import { parseIdParam } from '@/utils/parseIdParam';
 import { getQueryClient } from '@/utils/queryClient';
 
-import ExploreDetailFrame from '../../_common/_components/ExploreDetailFrame';
 import { getExplorePick } from './_apis/getExplorePick';
 import ExplorePickContent from './_components/ExplorePickContent';
 
@@ -26,9 +25,7 @@ async function ExplorePickPage({ params }: ExplorePickPageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ExploreDetailFrame>
-        <ExplorePickContent pickId={pickId} />
-      </ExploreDetailFrame>
+      <ExplorePickContent pickId={pickId} />
     </HydrationBoundary>
   );
 }
