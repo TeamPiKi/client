@@ -1,4 +1,4 @@
-import { Header, HeaderIcon } from '@/components/header';
+import { Header } from '@/components/header';
 import Spacing from '@/components/spacing';
 import { getIsGuest } from '@/utils/auth';
 
@@ -13,8 +13,8 @@ async function MypagePage() {
 
   return (
     <main className="flex h-dvh flex-col bg-bg-layer-basement px-5 pt-padding-top">
-      <Header left={<HeaderIcon name="BACK" />} center={<h1 className="heading-1-bold">마이</h1>} />
-      <Spacing size={56} />
+      <Header left={<h1 className="heading-1-bold text-text-neutral-primary">마이페이지</h1>} />
+      <Spacing size={20} />
 
       <div className="hide-scrollbar flex flex-1 flex-col overflow-y-auto pb-32">
         {isGuest && (

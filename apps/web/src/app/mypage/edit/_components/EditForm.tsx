@@ -1,12 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
 import BottomCta from '@/components/bottom-cta';
 import Button from '@/components/button';
 import Spacing from '@/components/spacing';
 import { ROUTES } from '@/consts/route';
+import { useBackWithFallback } from '@/hooks/useBackWithFallback';
 import { useGetMe } from '@/hooks/useGetMe';
 import { useNicknameValidation } from '@/hooks/useNicknameValidation';
 import { usePatchMe } from '@/hooks/usePatchMe';
@@ -15,7 +15,7 @@ import NicknameField from './NicknameField';
 import ProfileImageField from './ProfileImageField';
 
 function EditForm() {
-  const router = useRouter();
+  const backWithFallback = useBackWithFallback();
 
   const { userData } = useGetMe();
   const { patchMeMutation, isPatchMePending } = usePatchMe();
@@ -42,11 +42,7 @@ function EditForm() {
         ...(isNicknameChanged ? { nickname: trimmedNickname } : {}),
         ...(profileImageFile ? { image: profileImageFile } : {}),
       },
-      {
-        onSuccess: () => {
-          router.replace(ROUTES.MYPAGE);
-        },
-      }
+      { onSuccess: () => backWithFallback(ROUTES.PROFILE(userData.id)) }
     );
   };
 
