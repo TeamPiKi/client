@@ -49,7 +49,7 @@ async function LoginPage({ searchParams }: LoginPageProps) {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-linear-to-b from-bg-layer-default to-bg-layer-basement px-5 pt-padding-top pb-10">
       {showOnboarding && <OnboardingGate />}
       {isFromSplash && (
-        <SplashScreen className="pointer-events-none fixed inset-0 z-50 animate-out duration-500 fade-out-0 fill-mode-forwards motion-reduce:hidden" />
+        <SplashScreen className="pointer-events-none fixed inset-0 z-50 mx-auto max-w-120 animate-out duration-500 fade-out-0 fill-mode-forwards motion-reduce:hidden" />
       )}
 
       <div className="flex w-full flex-col items-center">
