@@ -3,7 +3,6 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import PikiLogo from '@/assets/images/piki-logo-cart.svg';
-import SplashScreen from '@/components/common/splash-screen';
 import TermsAgreementNotice from '@/components/common/terms-agreement-notice';
 import { QUERY_ACTION } from '@/consts/queryAction';
 import { getRoleFromToken } from '@/utils/auth';
@@ -11,6 +10,7 @@ import { getLoginRedirectPath } from '@/utils/loginRedirect';
 
 import LoginButtons from './_components/LoginButtons';
 import OnboardingGate from './_components/OnboardingGate';
+import SplashOverlay from './_components/SplashOverlay';
 
 type LoginPageProps = {
   searchParams: Promise<{ redirect?: string; action?: string; code?: string }>;
@@ -48,9 +48,7 @@ async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-linear-to-b from-bg-layer-default to-bg-layer-basement px-5 pt-padding-top pb-10">
       {showOnboarding && <OnboardingGate />}
-      {isFromSplash && (
-        <SplashScreen className="pointer-events-none fixed inset-0 z-50 mx-auto max-w-120 animate-out duration-500 fade-out-0 fill-mode-forwards motion-reduce:hidden" />
-      )}
+      {isFromSplash && <SplashOverlay />}
 
       <div className="flex w-full flex-col items-center">
         <PikiLogo aria-label="PiKi" className="h-[86px] w-[117px] shrink-0 text-sky-blue-400" />
