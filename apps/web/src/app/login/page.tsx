@@ -3,6 +3,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import PikiLogo from '@/assets/images/piki-logo-cart.svg';
+import SplashScreen from '@/components/common/splash-screen';
 import TermsAgreementNotice from '@/components/common/terms-agreement-notice';
 import { QUERY_ACTION } from '@/consts/queryAction';
 import { getRoleFromToken } from '@/utils/auth';
@@ -41,11 +42,15 @@ async function LoginPage({ searchParams }: LoginPageProps) {
   const userAgent = (await headers()).get('user-agent') ?? '';
   const isAndroidWebview = userAgent.includes(WEBVIEW_UA_TOKEN) && /android/i.test(userAgent);
 
-  const showOnboarding = !redirectParam && !action && !code;
+  const isFromSplash = action === QUERY_ACTION.VALUE.SPLASH;
+  const showOnboarding = !redirectParam && (!action || isFromSplash) && !code;
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-linear-to-b from-bg-layer-default to-bg-layer-basement px-5 pt-padding-top pb-10">
       {showOnboarding && <OnboardingGate />}
+      {isFromSplash && (
+        <SplashScreen className="pointer-events-none fixed inset-0 z-50 animate-out duration-500 fade-out-0 fill-mode-forwards motion-reduce:hidden" />
+      )}
 
       <div className="flex w-full flex-col items-center">
         <PikiLogo aria-label="PiKi" className="h-[86px] w-[117px] shrink-0 text-sky-blue-400" />

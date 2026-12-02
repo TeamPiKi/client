@@ -1,7 +1,14 @@
-import SplashClient from './_components/SplashClient';
+import SplashScreen from '@/components/common/splash-screen';
+
+import SplashRedirect from './_components/SplashRedirect';
 
 function Page() {
-  return <SplashClient />;
+  return (
+    <main>
+      <SplashScreen />
+      <SplashRedirect />
+    </main>
+  );
 }
 
 export default Page;
