@@ -10,12 +10,16 @@ import SplashLogo from '../_assets/splash-logo.gif';
 
 const SPLASH_HOLD_MS = 2000;
 const SPLASH_FADE_OUT_MS = 500;
+const TEMP_DISABLE_NAVIGATION = true;
 
 function SplashClient() {
   const router = useRouter();
   const [isFadingOut, setIsFadingOut] = useState(false);
 
   useEffect(() => {
+    /** TEMP: 스플래시 확인용으로 로그인 이동 막음 */
+    if (TEMP_DISABLE_NAVIGATION) return;
+
     router.prefetch(ROUTES.LOGIN);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
