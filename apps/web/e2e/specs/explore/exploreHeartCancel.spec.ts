@@ -24,7 +24,6 @@ test('채워진 하트를 누르면 내 위시를 삭제하고 빈 하트로 바
   await savedHeart.click();
 
   await deleteRequest;
-  await expect(page.getByText('내 위시에서 뺐어요')).toBeVisible();
   await expect(page.getByRole('button', { name: '내 위시에 담긴 상품' })).toHaveCount(0);
 });
 

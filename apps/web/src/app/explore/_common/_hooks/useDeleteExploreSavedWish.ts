@@ -20,7 +20,6 @@ export const useDeleteExploreSavedWish = () => {
           isInMyWish: false,
           savedWishId: null,
         });
-        toast('내 위시에서 뺐어요');
       },
       onError: error => {
         if (isGlobalNetError(error)) return;
