@@ -82,7 +82,7 @@ test('1위 상세에서 내 위시로 담기를 누르면 1위 후보 담기를 
 
   await copyRequest;
   await expect(page.getByText('이미 내 위시에 있는 상품이에요')).toBeVisible();
-  await expect(page.getByRole('button', { name: '내 위시로 담기' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '이미 담은 위시예요' })).toBeDisabled();
 });
 
 test('볼 수 없는 1위면 서버 404 를 찾을 수 없는 화면으로 보여준다', async ({ page }) => {

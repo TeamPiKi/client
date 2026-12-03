@@ -12,7 +12,10 @@ export const usePostFriend = () => {
 
   const { mutate: postFriendMutation, isPending: isPostFriendPending } = useMutation({
     mutationFn: postFriend,
-    onSuccess: (_, userId) => invalidateUserRelationQueries(queryClient, userId),
+    onSuccess: (_, userId) => {
+      toast.success('친구로 추가했어요.');
+      return invalidateUserRelationQueries(queryClient, userId);
+    },
     onError: error => {
       if (isGlobalNetError(error)) return;
 
