@@ -8,17 +8,21 @@ import { QUERY_ACTION } from '@/consts/queryAction';
 import { ROUTES } from '@/consts/route';
 import { hasSeenOnboarding } from '@/utils/onboarding';
 
-function SplashRedirect() {
+type SplashRedirectProps = {
+  isMember: boolean;
+};
+
+function SplashRedirect({ isMember }: SplashRedirectProps) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!hasSeenOnboarding(ONBOARDING_KEY.INTRO)) {
+    if (!isMember && !hasSeenOnboarding(ONBOARDING_KEY.INTRO)) {
       router.replace(ROUTES.ONBOARDING);
       return;
     }
 
     router.replace(`${ROUTES.LOGIN}?${QUERY_ACTION.KEY}=${QUERY_ACTION.VALUE.SPLASH}`);
-  }, [router]);
+  }, [isMember, router]);
 
   return null;
 }
