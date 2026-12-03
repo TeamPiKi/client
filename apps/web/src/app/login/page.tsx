@@ -43,7 +43,7 @@ async function LoginPage({ searchParams }: LoginPageProps) {
   const isAndroidWebview = userAgent.includes(WEBVIEW_UA_TOKEN) && /android/i.test(userAgent);
 
   const isFromSplash = action === QUERY_ACTION.VALUE.SPLASH;
-  const showOnboarding = !redirectParam && (!action || isFromSplash) && !code;
+  const showOnboarding = !redirectParam && !action && !code;
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-linear-to-b from-bg-layer-default to-bg-layer-basement px-5 pt-padding-top pb-10">
