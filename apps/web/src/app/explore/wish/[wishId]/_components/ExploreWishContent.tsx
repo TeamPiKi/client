@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 
 import { ROUTES } from '@/consts/route';
 
+import DeleteSavedWishButton from '../../../_common/_components/DeleteSavedWishButton';
+import ExploreDetailFrame from '../../../_common/_components/ExploreDetailFrame';
 import ExploreDetailView from '../../../_common/_components/ExploreDetailView';
 import SaveToMyWishCta from '../../../_common/_components/SaveToMyWishCta';
 import { usePostExploreWish } from '../../../_common/_hooks/usePostExploreWish';
@@ -21,17 +23,26 @@ function ExploreWishContent({ wishId }: ExploreWishContentProps) {
   if (!exploreWishData) notFound();
 
   return (
-    <ExploreDetailView
-      detail={exploreWishData}
-      cta={
-        <SaveToMyWishCta
+    <ExploreDetailFrame
+      headerRight={
+        <DeleteSavedWishButton
           isInMyWish={exploreWishData.isInMyWish}
-          isPending={isPostExploreWishPending}
-          onSave={() => postExploreWishMutation(wishId)}
-          redirectPath={ROUTES.EXPLORE_WISH(wishId)}
+          savedWishId={exploreWishData.savedWishId}
         />
       }
-    />
+    >
+      <ExploreDetailView
+        detail={exploreWishData}
+        cta={
+          <SaveToMyWishCta
+            isInMyWish={exploreWishData.isInMyWish}
+            isPending={isPostExploreWishPending}
+            onSave={() => postExploreWishMutation(wishId)}
+            redirectPath={ROUTES.EXPLORE_WISH(wishId)}
+          />
+        }
+      />
+    </ExploreDetailFrame>
   );
 }
 

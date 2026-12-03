@@ -10,6 +10,7 @@ import { getLoginRedirectPath } from '@/utils/loginRedirect';
 
 import LoginButtons from './_components/LoginButtons';
 import OnboardingGate from './_components/OnboardingGate';
+import SplashOverlay from './_components/SplashOverlay';
 
 type LoginPageProps = {
   searchParams: Promise<{ redirect?: string; action?: string; code?: string }>;
@@ -41,11 +42,13 @@ async function LoginPage({ searchParams }: LoginPageProps) {
   const userAgent = (await headers()).get('user-agent') ?? '';
   const isAndroidWebview = userAgent.includes(WEBVIEW_UA_TOKEN) && /android/i.test(userAgent);
 
+  const isFromSplash = action === QUERY_ACTION.VALUE.SPLASH;
   const showOnboarding = !redirectParam && !action && !code;
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-linear-to-b from-bg-layer-default to-bg-layer-basement px-5 pt-padding-top pb-10">
       {showOnboarding && <OnboardingGate />}
+      {isFromSplash && <SplashOverlay />}
 
       <div className="flex w-full flex-col items-center">
         <PikiLogo aria-label="PiKi" className="h-[86px] w-[117px] shrink-0 text-sky-blue-400" />

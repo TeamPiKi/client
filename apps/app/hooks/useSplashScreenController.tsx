@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 const SPLASH_TIMEOUT_MS = 15_000;
+const SPLASH_MIN_VISIBLE_MS = 1_500;
 
 type SplashScreenControllerContextT = {
   /** 웹뷰 로드 완료까지 표시하는 RN 스플래시 오버레이(SplashOverlay) 노출 여부 */
@@ -34,6 +35,8 @@ type Props = {
  */
 export function SplashScreenControllerProvider({ children }: Props) {
   const isHiddenRef = useRef(false);
+  const shownAtRef = useRef(Date.now());
+  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isSplashOverlayVisible, setIsSplashOverlayVisible] = useState(true);
 
   // 첫 렌더가 커밋된 뒤(=RN 오버레이가 이미 그려진 뒤) 시스템 스플래시를 내려 전환 공백을 없앤다.
@@ -47,7 +50,17 @@ export function SplashScreenControllerProvider({ children }: Props) {
     if (isHiddenRef.current) return;
 
     isHiddenRef.current = true;
-    setIsSplashOverlayVisible(false);
+    const remainingMs = SPLASH_MIN_VISIBLE_MS - (Date.now() - shownAtRef.current);
+    hideTimeoutRef.current = setTimeout(
+      () => setIsSplashOverlayVisible(false),
+      Math.max(remainingMs, 0)
+    );
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+    };
   }, []);
 
   const onWebViewLoadEnd = useCallback(() => {

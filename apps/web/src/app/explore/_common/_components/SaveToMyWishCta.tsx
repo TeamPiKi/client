@@ -35,7 +35,7 @@ function SaveToMyWishCta({ isInMyWish, isPending, onSave, redirectPath }: SaveTo
     <>
       <BottomCta hasGradient>
         <Button size="lg" disabled={isInMyWish} isLoading={isPending} onClick={handleClick}>
-          내 위시로 담기
+          {isInMyWish ? '이미 담은 위시예요' : '내 위시로 담기'}
         </Button>
       </BottomCta>
 

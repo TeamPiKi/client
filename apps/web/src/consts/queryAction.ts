@@ -4,6 +4,7 @@ export const QUERY_ACTION = {
   VALUE: {
     OPEN_GET_ITEM_DIALOG: 'get-item',
     WELCOME_JOIN: 'welcome-join',
+    SPLASH: 'splash',
     SESSION_EXPIRED: 'session-expired',
     WITHDRAWN_ACCOUNT: 'withdrawn-account', // 탈퇴한 계정(USER-003) 세션으로 API 를 호출한 경우
     SOCIAL_LOGIN_ERROR: 'social-login-error',

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import NextPageStatus from '@/components/common/next-page-status';
 import { ROUTES } from '@/consts/route';
 import useIntersectionObserver from '@/hooks/useIntersectionObserver';
+import { useScrollRestoration } from '@/hooks/useScrollRestoration';
+import { SCROLL_NAMESPACE, saveScrollAnchor } from '@/utils/scrollRestoration';
 
 import PickHeartButton from '../../_common/_components/PickHeartButton';
 import { useGetWinnerWishes } from '../../_common/_hooks/useGetWinnerWishes';
@@ -26,6 +28,7 @@ function WinnerWishGrid() {
     fetchNextPage,
     hasNextPage && !isFetching && !isFetchNextPageError
   );
+  useScrollRestoration({ namespace: SCROLL_NAMESPACE.EXPLORE_WINNERS });
 
   return (
     <>
@@ -33,7 +36,19 @@ function WinnerWishGrid() {
         {winnerWishesData.map(
           ({ pickId, candidateId, item, tournament, isInMyWish, savedWishId }, index) => (
             <li key={pickId} className="relative">
-              <Link href={ROUTES.EXPLORE_PICK(pickId)} className="block">
+              <Link
+                href={ROUTES.EXPLORE_PICK(pickId)}
+                data-scroll-anchor-id={pickId}
+                onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  saveScrollAnchor(
+                    { namespace: SCROLL_NAMESPACE.EXPLORE_WINNERS },
+                    event.currentTarget,
+                    String(pickId)
+                  );
+                }}
+                className="block"
+              >
                 <WinnerWishGridCard
                   item={item}
                   isWinner
