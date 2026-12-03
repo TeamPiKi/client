@@ -1,8 +1,10 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, View } from 'react-native';
 
 /** app.json expo-splash-screen 설정과 동일하게 유지 (backgroundColor / imageWidth) */
-const SPLASH_BACKGROUND_COLOR = '#FAFAFA';
-const SPLASH_LOGO_WIDTH = 116;
+const SPLASH_BACKGROUND_COLOR = '#1C1D1F';
+const SPLASH_LOGO_WIDTH = 240;
 
 /**
  * 네이티브 스플래시를 이어받는 RN 스플래시 오버레이.
@@ -14,10 +16,13 @@ const SPLASH_LOGO_WIDTH = 116;
 function SplashOverlay() {
   return (
     <View style={styles.container}>
+      <StatusBar style="light" />
       <Image
-        source={require('@/assets/images/splash-icon.png')}
+        source={require('@/assets/images/splash-logo.gif')}
+        placeholder={require('@/assets/images/splash-icon.png')}
+        placeholderContentFit="cover"
         style={styles.logo}
-        resizeMode="contain"
+        contentFit="cover"
       />
     </View>
   );
