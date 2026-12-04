@@ -3,6 +3,7 @@ import {
   WEB_REQ_READY_PAYLOAD_TYPE,
   type WebBridgeMessageT,
 } from '@piki/core';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import type { WebView } from 'react-native-webview';
@@ -244,6 +245,7 @@ function Page() {
 
   return (
     <View style={{ flex: 1 }}>
+      <StatusBar style={isSplashOverlayVisible ? 'light' : 'dark'} />
       <Webview
         key={webviewKey}
         ref={webviewRef}
