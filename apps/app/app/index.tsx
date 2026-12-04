@@ -261,6 +261,7 @@ function Page() {
         onContentProcessDidTerminate={handleContentProcessDidTerminate}
         onRenderProcessGone={handleRenderProcessGone}
         allowsBackForwardNavigationGestures
+        autoManageStatusBarEnabled={false}
         setBuiltInZoomControls={false}
         cacheEnabled
         domStorageEnabled // NOTE: true로 설정해야 안드로이드 localStorage 작동 가능
