@@ -263,13 +263,18 @@ test('길게 캡처한 화면은 글자가 읽히는 폭을 유지하고, 5MB �
 });
 
 test('회전 정보만 세로인 휴대폰 사진은 똑바로 선 JPEG 로 올린다', async ({ page, api }) => {
-  /** 저장된 픽셀은 480x320 가로, EXIF 방향 6 이라 보이는 모습은 320x480 세로 */
+  /** 저장된 픽셀은 480x320 가로, EXIF 방향 6 이라 보이는 모습은 320x480 세로. 저장된 왼쪽 아래가 보이는 왼쪽 위가 된다 */
   const landscapeJpeg = Buffer.from(
     await page.evaluate(() => {
       const canvas = document.createElement('canvas');
       canvas.width = 480;
       canvas.height = 320;
-      canvas.getContext('2d')?.fillRect(0, 0, 480, 320);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas context not found');
+      ctx.fillStyle = '#0000ff';
+      ctx.fillRect(0, 0, 480, 320);
+      ctx.fillStyle = '#ff0000';
+      ctx.fillRect(0, 160, 240, 160);
       return canvas.toDataURL('image/jpeg').split(',')[1] ?? '';
     }),
     'base64'
@@ -291,6 +296,35 @@ test('회전 정보만 세로인 휴대폰 사진은 똑바로 선 JPEG 로 올�
 
   expect(getJpegSize(uploaded)).toEqual({ width: 320, height: 480 });
   expect(uploaded.includes('Exif')).toBe(false);
+
+  /** 반대로 돌아가도 크기는 같으므로 빨간 칸이 왼쪽 위에 있는지 본다 */
+  const isRedByCorner = await page.evaluate(async base64 => {
+    const image = new Image();
+    image.src = `data:image/jpeg;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas context not found');
+    ctx.drawImage(image, 0, 0);
+    const isRed = (x: number, y: number) => {
+      const [red = 0, , blue = 0] = ctx.getImageData(x, y, 1, 1).data;
+      return red > 200 && blue < 60;
+    };
+    return {
+      topLeft: isRed(40, 60),
+      topRight: isRed(280, 60),
+      bottomLeft: isRed(40, 420),
+      bottomRight: isRed(280, 420),
+    };
+  }, uploaded.toString('base64'));
+  expect(isRedByCorner).toEqual({
+    topLeft: true,
+    topRight: false,
+    bottomLeft: false,
+    bottomRight: false,
+  });
 });
 
 test('에디터에서 뒤로 가면 업로드 없이 이미지 선택 다이얼로그로 돌아온다', async ({
