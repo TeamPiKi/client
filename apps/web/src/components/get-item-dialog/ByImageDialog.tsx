@@ -17,7 +17,7 @@ import { useImagePicker } from '@/hooks/useImagePicker';
 import { usePostTournamentOCR } from '@/hooks/usePostTournamentOCR';
 import { usePostWishOCR } from '@/hooks/usePostWishOCR';
 import type { ItemTypeT } from '@/types/item';
-import { loadImage } from '@/utils/cropImage';
+import { blobToJpegFile, loadImage } from '@/utils/cropImage';
 
 import Spacing from '../spacing';
 
@@ -111,10 +111,7 @@ function ByImageDialog({ type, open, onOpenChange, folderId }: Props) {
 
     const files = picked.images.map(image => {
       const blob = results.find(result => result.id === image.id)?.blob;
-      if (!blob) return image.file;
-      return new File([blob], `${image.file.name.replace(/\.[^.]+$/, '')}.jpg`, {
-        type: blob.type,
-      });
+      return blob ? blobToJpegFile(blob, image.file.name) : image.file;
     });
 
     const { skippedCount } = picked;
