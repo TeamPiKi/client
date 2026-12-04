@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ImageIconFill } from '@/assets/icons';
 import { useImagePicker } from '@/hooks/useImagePicker';
 import { cn } from '@/utils/cn';
+import { normalizeItemImage } from '@/utils/cropImage';
 
 import { ITEM_IMAGE_SIZES } from './itemInfoScreen.const';
 
@@ -23,10 +24,11 @@ function ItemImagePicker({ imageUrl, onImageSelect, className }: ItemImagePicker
 
   const { openPicker, inputRef, handleInputChange, isPending } = useImagePicker({
     maxCount: 1,
-    onSuccess: files => {
-      const [file] = files;
-      if (!file) return;
+    onSuccess: async files => {
+      const [pickedFile] = files;
+      if (!pickedFile) return;
 
+      const file = await normalizeItemImage(pickedFile);
       setPreviewUrl(prev => {
         if (prev) URL.revokeObjectURL(prev);
         return URL.createObjectURL(file);

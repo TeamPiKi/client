@@ -36,18 +36,6 @@ type ImageCropEditorProps = {
   onConfirm: (results: ImageCropResultT[]) => void;
 };
 
-const getIsCropApplied = (
-  cropArea: CropAreaT,
-  size: { width: number; height: number },
-  hasFixedAspect: boolean
-) => {
-  /** NOTE: 고정 비율이면 손대지 않은 이미지도 그 비율로 잘라 내보냄. 자유 비율이면 원본 그대로(null) 둠 */
-  if (hasFixedAspect) return true;
-
-  /** NOTE: 크롭 박스를 원래대로 되돌려도 좌표가 1px 미만으로 어긋날 수 있어 1px 여유를 둠 */
-  return cropArea.width < size.width - 1 || cropArea.height < size.height - 1;
-};
-
 function ImageCropEditor({
   mode,
   images,
@@ -55,7 +43,7 @@ function ImageCropEditor({
   onCancel,
   onConfirm,
 }: ImageCropEditorProps) {
-  const { title, aspect, cropShape, outputMaxSize } = IMAGE_CROP_EDITOR_MODE_CONFIG[mode];
+  const { title, aspect, cropShape, outputMaxPixels } = IMAGE_CROP_EDITOR_MODE_CONFIG[mode];
   /** -1이면 가이드 */
   const [activeIndex, setActiveIndex] = useState(mode === 'item' ? -1 : 0);
   /** 화면에 한 번이라도 띄운 이미지. 전부 띄워야 완료 가능 */
@@ -151,13 +139,9 @@ function ImageCropEditor({
           continue;
         }
 
+        /** NOTE: 손대지 않은 이미지도 변환함. 원본은 회전 정보·형식·크기가 제각각이라 서버가 다루기 어려움 */
         const cropArea = cropAreasRef.current[image.id] ?? { x: 0, y: 0, ...image.size };
-        if (!getIsCropApplied(cropArea, image.size, typeof aspect === 'number')) {
-          results.push({ id: image.id, blob: null });
-          continue;
-        }
-
-        const blob = await cropImage(image.src, cropArea, { outputMaxSize });
+        const blob = await cropImage(image.src, cropArea, { outputMaxPixels });
         results.push({ id: image.id, blob });
       }
       onConfirm(results);

@@ -5,8 +5,8 @@ export type ImageCropEditorModeConfigT = {
   /** 고정 비율. 없으면 자유 비율 */
   aspect?: number;
   cropShape: 'rect' | 'round';
-  /** 출력 한 변 상한 */
-  outputMaxSize: number;
+  /** 출력 픽셀 수 상한 */
+  outputMaxPixels: number;
 };
 
 export type ImageCropEditorImageT = {
@@ -19,6 +19,6 @@ export type ImageCropEditorImageT = {
 
 export type ImageCropResultT = {
   id: string;
-  /** null 이면 편집하지 않은 이미지 */
+  /** null 이면 브라우저가 디코드 못 해 원본을 그대로 쓰는 이미지 */
   blob: Blob | null;
 };
