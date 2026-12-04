@@ -176,7 +176,10 @@
             "deploymentTarget": "16.4"
           },
           "android": {
-            "extraMavenRepos": ["https://devrepo.kakao.com/nexus/content/groups/public/"]
+            "extraMavenRepos": ["https://devrepo.kakao.com/nexus/content/groups/public/"],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-keep class com.kakao.sdk.**.model.* { <fields>; }\n-keep class * extends com.google.gson.TypeAdapter\n-dontwarn org.bouncycastle.jsse.**\n-dontwarn org.conscrypt.*\n-dontwarn org.openjsse.**"
           }
         }
       ],
@@ -198,7 +201,12 @@
         "@sentry/react-native",
         {
           "organization": "piki-92",
-          "project": "piki-app"
+          "project": "piki-app",
+          "experimental_android": {
+            "enableAndroidGradlePlugin": true,
+            "uploadNativeSymbols": false,
+            "autoUploadNativeSymbols": false
+          }
         }
       ]
     ],
