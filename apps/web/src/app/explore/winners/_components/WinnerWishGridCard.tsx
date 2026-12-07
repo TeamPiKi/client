@@ -10,15 +10,14 @@ import type { ExploreItemT } from '../../_common/_types/explore';
 type WinnerWishGridCardProps = {
   item: ExploreItemT;
   isWinner?: boolean;
-  /** 가격 아래 보조 문구 (토너먼트명 등) */
-  caption?: string;
+  tournamentTitle?: string;
   preload?: boolean;
 };
 
 function WinnerWishGridCard({
   item,
   isWinner = false,
-  caption,
+  tournamentTitle,
   preload = false,
 }: WinnerWishGridCardProps) {
   const imageFallback = (
@@ -61,10 +60,12 @@ function WinnerWishGridCard({
             </span>
           </p>
         </div>
-        {caption && (
-          <p className="truncate caption-1-regular text-border-neutral-secondary">{caption}</p>
+        {tournamentTitle && (
+          <p className="truncate caption-1-regular text-border-neutral-secondary">
+            {tournamentTitle}
+          </p>
         )}
-        {item.sourcePlatform && (
+        {!tournamentTitle && item.sourcePlatform && (
           <span className="self-start rounded-[3px] bg-gray-75 px-1 caption-1-regular text-text-neutral-secondary">
             {item.sourcePlatform}
           </span>
