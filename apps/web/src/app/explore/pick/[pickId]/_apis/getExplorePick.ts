@@ -25,6 +25,7 @@ export const getExplorePick = async (pickId: number): Promise<ExplorePickDetailT
       item: {
         name: item.name ?? '',
         price: item.price ?? 0,
+        originalPrice: item.originalPrice,
         discountRate: item.discountRate,
         imageUrl: item.imageUrl ?? '',
         sourceUrl: item.sourceUrl,

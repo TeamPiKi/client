@@ -37,6 +37,7 @@ function ItemDetailView({ item, memo, priceRefresh, onEdit }: ItemDetailViewProp
       <ItemInfoCard
         name={item.name}
         price={item.price}
+        originalPrice={item.originalPrice}
         discountRate={item.discountRate}
         priceRefresh={priceRefresh}
         onEdit={onEdit}

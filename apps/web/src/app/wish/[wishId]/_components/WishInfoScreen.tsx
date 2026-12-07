@@ -35,6 +35,7 @@ function WishInfoScreen({ wishId }: WishInfoScreenProps) {
         imageUrl: item.imageUrl,
         name: item.name,
         price: item.price,
+        originalPrice: item.originalPrice,
         discountRate: item.discountRate,
         sourceUrl: item.sourceUrl,
       }}

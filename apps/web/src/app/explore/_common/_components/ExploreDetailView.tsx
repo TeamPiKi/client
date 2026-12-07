@@ -44,6 +44,7 @@ function ExploreDetailView({ detail, cta }: ExploreDetailViewProps) {
       <WishItemInfoCard
         name={item.name}
         price={item.price}
+        originalPrice={item.originalPrice}
         discountRate={item.discountRate}
         savedCount={savedCount}
       />
