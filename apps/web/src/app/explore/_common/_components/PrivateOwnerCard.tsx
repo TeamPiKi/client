@@ -8,7 +8,7 @@ function PrivateOwnerCard() {
       </span>
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="body-1-semibold text-text-neutral-primary">비공개된 유저</p>
-        <p className="caption-1-regular text-text-neutral-secondary">비공개된 폴더</p>
+        <p className="caption-1-regular text-text-neutral-secondary">비공개된 프로필</p>
       </div>
     </div>
   );
