@@ -76,7 +76,8 @@ function ByImageDialog({ type, open, onOpenChange, folderId }: Props) {
   } = useImagePicker({
     maxCount: MAX_IMAGE_COUNT,
     onSuccess: async (files, skippedCount) => {
-      const images = await Promise.all(files.map(toPickedImage));
+      const images: PickedImageT[] = [];
+      for (const file of files) images.push(await toPickedImage(file));
       /** NOTE: 디코드 중 다이얼로그가 닫혔으면 버림. 안 그러면 다시 열 때 이전 선택으로 에디터가 뜸 */
       if (!isOpenRef.current) {
         revokePickedImages(images);
