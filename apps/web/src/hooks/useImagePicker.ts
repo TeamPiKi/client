@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 
 import { useWebBridgeMessage } from '@/hooks/useWebBridgeMessage';
 import { captureNonApiError } from '@/utils/captureError';
+import { loadImage } from '@/utils/cropImage';
 import { nativeImageToFile } from '@/utils/handleImage';
 import { WebBridge, isWebview } from '@/utils/webBridge';
 
@@ -27,6 +28,21 @@ type ImagePickerResultT = {
 type PendingRequestT = {
   resolve: (result: ImagePickerResultT) => void;
   reject: (error: Error) => void;
+};
+
+/** 브라우저가 디코드하는 이미지는 올리기 전에 줄어드므로, 원본 그대로 올라갈 이미지에만 용량 한도를 건다 */
+const getIsUploadable = async (file: File) => {
+  if (file.size <= MAX_IMAGE_UPLOAD_BYTES) return true;
+
+  const src = URL.createObjectURL(file);
+  try {
+    await loadImage(src);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    URL.revokeObjectURL(src);
+  }
 };
 
 type UseImagePickerProps = {
@@ -70,14 +86,16 @@ export const useImagePicker = ({
 
   const handleImagesSelect = useCallback(
     async ({ files, skippedCount }: ImagePickerResultT) => {
-      /** 한도 초과 파일은 처리 전에 거른다 */
-      const validFiles = files.filter(file => file.size <= MAX_IMAGE_UPLOAD_BYTES);
-      const oversizedCount = files.length - validFiles.length;
-      if (oversizedCount > 0) toast.error(ERROR_MESSAGE_MAP[ERROR_CODE.UPLOAD_SIZE_EXCEEDED]);
-      if (validFiles.length === 0) return;
-
       setIsPending(true);
       try {
+        /** NOTE: 큰 원본을 병렬로 디코드하면 웹뷰 메모리가 터질 수 있어 한 장씩 확인함 */
+        const validFiles: File[] = [];
+        for (const file of files) if (await getIsUploadable(file)) validFiles.push(file);
+
+        if (validFiles.length < files.length)
+          toast.error(ERROR_MESSAGE_MAP[ERROR_CODE.UPLOAD_SIZE_EXCEEDED]);
+        if (validFiles.length === 0) return;
+
         await onSuccess(validFiles, skippedCount);
       } catch (error) {
         captureNonApiError(error);

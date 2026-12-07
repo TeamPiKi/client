@@ -17,7 +17,7 @@ import { useImagePicker } from '@/hooks/useImagePicker';
 import { usePostTournamentOCR } from '@/hooks/usePostTournamentOCR';
 import { usePostWishOCR } from '@/hooks/usePostWishOCR';
 import type { ItemTypeT } from '@/types/item';
-import { loadImage } from '@/utils/cropImage';
+import { blobToJpegFile, loadImage } from '@/utils/cropImage';
 
 import Spacing from '../spacing';
 
@@ -76,7 +76,8 @@ function ByImageDialog({ type, open, onOpenChange, folderId }: Props) {
   } = useImagePicker({
     maxCount: MAX_IMAGE_COUNT,
     onSuccess: async (files, skippedCount) => {
-      const images = await Promise.all(files.map(toPickedImage));
+      const images: PickedImageT[] = [];
+      for (const file of files) images.push(await toPickedImage(file));
       /** NOTE: 디코드 중 다이얼로그가 닫혔으면 버림. 안 그러면 다시 열 때 이전 선택으로 에디터가 뜸 */
       if (!isOpenRef.current) {
         revokePickedImages(images);
@@ -111,10 +112,7 @@ function ByImageDialog({ type, open, onOpenChange, folderId }: Props) {
 
     const files = picked.images.map(image => {
       const blob = results.find(result => result.id === image.id)?.blob;
-      if (!blob) return image.file;
-      return new File([blob], `${image.file.name.replace(/\.[^.]+$/, '')}.jpg`, {
-        type: blob.type,
-      });
+      return blob ? blobToJpegFile(blob, image.file.name) : image.file;
     });
 
     const { skippedCount } = picked;

@@ -47,7 +47,7 @@ const openImageDialog = async (page: Page, api: ApiMockT) => {
   await expect(page.getByRole('dialog', { name: '이미지로 담기' })).toBeVisible();
 };
 
-test('여러 장을 고르면 에디터가 열리고, 편집한 장만 JPEG 로 바뀌어 업로드된다', async ({
+test('여러 장을 고르면 에디터가 열리고, 손대지 않은 장도 JPEG 로 바뀌어 업로드된다', async ({
   page,
   api,
 }) => {
@@ -80,7 +80,7 @@ test('여러 장을 고르면 에디터가 열리고, 편집한 장만 JPEG 로 
   await expect(editor.locator('.image-crop-editor > div')).toHaveCSS('opacity', '1');
   await expect(editor.getByRole('button', { name: '완료' })).toBeDisabled();
 
-  /** 첫 장만 크롭 — 손대지 않은 둘째 장은 원본 그대로 가야 한다 */
+  /** 첫 장만 크롭 — 손대지 않은 둘째 장은 크기 그대로 JPEG 로 가야 한다 */
   const handleBox = await editor.locator('.cropper-point.point-se').boundingBox();
   if (!handleBox) throw new Error('crop handle not found');
   await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
@@ -107,7 +107,7 @@ test('여러 장을 고르면 에디터가 열리고, 편집한 장만 JPEG 로 
   api.post(ENDPOINTS.WISH_IMAGE_PRESIGNED, {
     uploads: [
       { imageKey: 'key-1', uploadUrl: `${MOCK_UPLOAD_URL_PREFIX}1`, contentType: 'image/jpeg' },
-      { imageKey: 'key-2', uploadUrl: `${MOCK_UPLOAD_URL_PREFIX}2`, contentType: 'image/svg+xml' },
+      { imageKey: 'key-2', uploadUrl: `${MOCK_UPLOAD_URL_PREFIX}2`, contentType: 'image/jpeg' },
     ],
   });
   api.post(ENDPOINTS.WISH_IMAGE_CONFIRM, [MOCK_WISH_ADDED_BY_LINK]);
@@ -137,14 +137,11 @@ test('여러 장을 고르면 에디터가 열리고, 편집한 장만 JPEG 로 
   const presignBody = (await presignRequestPromise).postDataJSON() as {
     images: { contentType: string }[];
   };
-  expect(presignBody.images.map(image => image.contentType)).toEqual([
-    'image/jpeg',
-    'image/svg+xml',
-  ]);
+  expect(presignBody.images.map(image => image.contentType)).toEqual(['image/jpeg', 'image/jpeg']);
 
   expect((await confirmRequestPromise).postDataJSON()).toEqual({ imageKeys: ['key-1', 'key-2'] });
 
-  /** 크롭한 첫 장은 320x480 원본보다 작은 JPEG, 둘째 장은 원본 SVG 바이트 그대로 */
+  /** 크롭한 첫 장은 320x480 원본보다 작은 JPEG, 둘째 장은 원본 크기의 JPEG */
   const firstPut = putBodies[`${MOCK_UPLOAD_URL_PREFIX}1`];
   expect(firstPut?.contentType).toBe('image/jpeg');
   expect(firstPut?.body?.subarray(0, 3).toString('hex')).toBe('ffd8ff');
@@ -153,8 +150,8 @@ test('여러 장을 고르면 에디터가 열리고, 편집한 장만 JPEG 로 
   expect(firstSize?.height).toBeLessThan(480);
 
   const secondPut = putBodies[`${MOCK_UPLOAD_URL_PREFIX}2`];
-  expect(secondPut?.contentType).toBe('image/svg+xml');
-  expect(secondPut?.body?.toString()).toBe(PICKED_FILES[1]?.buffer.toString());
+  expect(secondPut?.contentType).toBe('image/jpeg');
+  expect(secondPut?.body && getJpegSize(secondPut.body)).toEqual({ width: 320, height: 480 });
 
   await expect(editor).toBeHidden();
   await expect(page.getByRole('dialog', { name: '이미지로 담기' })).toBeHidden();
@@ -211,6 +208,123 @@ test('크롭 박스 모서리를 끌어 줄이면 그 영역만 JPEG 로 업로�
   expect(size?.width).toBeLessThan(320);
   expect(size?.height).toBeLessThan(480);
   await expect(editor).toBeHidden();
+});
+
+/** 한 장을 골라 편집 없이 완료하고, S3 로 올라간 바이트를 돌려준다 */
+const uploadWithoutEditing = async (
+  page: Page,
+  api: ApiMockT,
+  file: { name: string; mimeType: string; buffer: Buffer }
+) => {
+  await openImageDialog(page, api);
+  await page.locator('input[type="file"]').setInputFiles(file);
+
+  const editor = page.getByRole('dialog', { name: '이미지 편집' });
+  await editor.getByRole('button', { name: '1번째 사진 편집' }).click();
+  await expect(editor.locator('.image-crop-editor > div')).toHaveCSS('opacity', '1');
+
+  api.post(ENDPOINTS.WISH_IMAGE_PRESIGNED, {
+    uploads: [
+      { imageKey: 'key-1', uploadUrl: `${MOCK_UPLOAD_URL_PREFIX}1`, contentType: 'image/jpeg' },
+    ],
+  });
+  api.post(ENDPOINTS.WISH_IMAGE_CONFIRM, [MOCK_WISH_ADDED_BY_LINK]);
+
+  let putBody: Buffer | null = null;
+  await page.route(`${MOCK_UPLOAD_URL_PREFIX}*`, async route => {
+    putBody = route.request().postDataBuffer();
+    await route.fulfill({ status: 200, body: '' });
+  });
+
+  await editor.getByRole('button', { name: '완료' }).click();
+  await expect(editor).toBeHidden();
+
+  if (!putBody) throw new Error('S3 upload not found');
+  return putBody as Buffer;
+};
+
+test('길게 캡처한 화면은 글자가 읽히는 폭을 유지하고, 5MB 를 넘어도 줄여서 올린다', async ({
+  page,
+  api,
+}) => {
+  const longCapture =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="8000" viewBox="0 0 1170 8000">' +
+    `<rect width="1170" height="8000" fill="#34d399"/><!--${'x'.repeat(6 * 1024 * 1024)}--></svg>`;
+
+  const uploaded = await uploadWithoutEditing(page, api, {
+    name: 'capture.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from(longCapture),
+  });
+
+  const size = getJpegSize(uploaded);
+  expect(size?.width).toBeGreaterThan(750);
+  expect((size?.width ?? 0) * (size?.height ?? 0)).toBeLessThanOrEqual(2048 * 2048 * 1.01);
+});
+
+test('회전 정보만 세로인 휴대폰 사진은 똑바로 선 JPEG 로 올린다', async ({ page, api }) => {
+  /** 저장된 픽셀은 480x320 가로, EXIF 방향 6 이라 보이는 모습은 320x480 세로. 저장된 왼쪽 아래가 보이는 왼쪽 위가 된다 */
+  const landscapeJpeg = Buffer.from(
+    await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas context not found');
+      ctx.fillStyle = '#0000ff';
+      ctx.fillRect(0, 0, 480, 320);
+      ctx.fillStyle = '#ff0000';
+      ctx.fillRect(0, 160, 240, 160);
+      return canvas.toDataURL('image/jpeg').split(',')[1] ?? '';
+    }),
+    'base64'
+  );
+  const exifOrientation6 = Buffer.from(
+    'ffe10022457869660000' + '4d4d002a000000080001' + '01120003000000010006000000000000',
+    'hex'
+  );
+
+  const uploaded = await uploadWithoutEditing(page, api, {
+    name: 'portrait.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.concat([
+      landscapeJpeg.subarray(0, 2),
+      exifOrientation6,
+      landscapeJpeg.subarray(2),
+    ]),
+  });
+
+  expect(getJpegSize(uploaded)).toEqual({ width: 320, height: 480 });
+  expect(uploaded.includes('Exif')).toBe(false);
+
+  /** 반대로 돌아가도 크기는 같으므로 빨간 칸이 왼쪽 위에 있는지 본다 */
+  const isRedByCorner = await page.evaluate(async base64 => {
+    const image = new Image();
+    image.src = `data:image/jpeg;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas context not found');
+    ctx.drawImage(image, 0, 0);
+    const isRed = (x: number, y: number) => {
+      const [red = 0, , blue = 0] = ctx.getImageData(x, y, 1, 1).data;
+      return red > 200 && blue < 60;
+    };
+    return {
+      topLeft: isRed(40, 60),
+      topRight: isRed(280, 60),
+      bottomLeft: isRed(40, 420),
+      bottomRight: isRed(280, 420),
+    };
+  }, uploaded.toString('base64'));
+  expect(isRedByCorner).toEqual({
+    topLeft: true,
+    topRight: false,
+    bottomLeft: false,
+    bottomRight: false,
+  });
 });
 
 test('에디터에서 뒤로 가면 업로드 없이 이미지 선택 다이얼로그로 돌아온다', async ({
