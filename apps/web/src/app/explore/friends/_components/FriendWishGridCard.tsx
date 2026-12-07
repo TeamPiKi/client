@@ -61,14 +61,21 @@ function FriendWishGridCard({ item, friend, preload = false }: FriendWishGridCar
         </div>
       </div>
 
-      <div className="flex h-30 flex-col gap-0.5 px-3 py-2">
-        <p className="line-clamp-2 caption-1-semibold text-text-neutral-primary">{item.name}</p>
-        <p className="flex gap-1 body-2-semibold">
-          {!!item.discountRate && <span className="text-bg-accent">{item.discountRate}%</span>}
-          <span className="truncate text-text-neutral-primary">
-            {formatPrice(String(item.price ?? ''))}
+      <div className="flex h-30 flex-col gap-2 px-3 py-2">
+        <div className="flex flex-col gap-0.5">
+          <p className="line-clamp-2 caption-1-semibold text-text-neutral-primary">{item.name}</p>
+          <p className="flex gap-1 body-2-semibold">
+            {!!item.discountRate && <span className="text-bg-accent">{item.discountRate}%</span>}
+            <span className="truncate text-text-neutral-primary">
+              {formatPrice(String(item.price ?? ''))}
+            </span>
+          </p>
+        </div>
+        {item.sourcePlatform && (
+          <span className="self-start rounded-[3px] bg-gray-75 px-1 caption-1-regular text-text-neutral-secondary">
+            {item.sourcePlatform}
           </span>
-        </p>
+        )}
       </div>
     </div>
   );
