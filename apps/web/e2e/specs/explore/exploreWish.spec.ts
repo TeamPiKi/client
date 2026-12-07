@@ -47,7 +47,7 @@ test('담은 사람을 볼 수 없으면 비공개된 유저로 보여준다', a
   await page.goto(ROUTES.EXPLORE_WISH(MOCK_PRIVATE_EXPLORE_WISH.wishId));
 
   await expect(page.getByText('비공개된 유저')).toBeVisible();
-  await expect(page.getByText('비공개된 폴더')).toBeVisible();
+  await expect(page.getByText('비공개된 프로필')).toBeVisible();
 });
 
 test('볼 수 없는 위시면 서버 404 를 찾을 수 없는 화면으로 보여준다', async ({ page }) => {

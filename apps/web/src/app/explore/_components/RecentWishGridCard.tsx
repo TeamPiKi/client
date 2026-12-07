@@ -46,7 +46,7 @@ function RecentWishGridCard({ item, preload = false }: RecentWishGridCardProps) 
           </p>
         </div>
         {item.sourcePlatform && (
-          <span className="self-start rounded-[3px] bg-gray-75 px-1 caption-1-regular text-text-neutral-secondary">
+          <span className="max-w-full self-start truncate rounded-[3px] bg-gray-75 px-1 caption-1-regular text-text-neutral-secondary">
             {item.sourcePlatform}
           </span>
         )}

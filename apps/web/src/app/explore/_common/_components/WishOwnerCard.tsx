@@ -18,7 +18,12 @@ function WishOwnerCard({ owner, folder }: WishOwnerCardProps) {
   const profileHref = ROUTES.PROFILE(owner.userId);
 
   return (
-    <div className="relative flex items-center gap-5 rounded-2xl bg-bg-layer-default p-4">
+    <div
+      className={cn(
+        'relative flex items-center rounded-2xl bg-bg-layer-default p-4',
+        owner.isFriend ? 'gap-5' : 'gap-4'
+      )}
+    >
       {/* 카드 빈 곳 탭 — 폴더가 있으면 폴더 상세, 없으면 프로필. 프로필 링크는 사진·닉네임과 겹쳐 스크린리더에서 숨김 */}
       {folder ? (
         <Link

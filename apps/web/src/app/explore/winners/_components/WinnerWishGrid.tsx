@@ -52,7 +52,7 @@ function WinnerWishGrid() {
                 <WinnerWishGridCard
                   item={item}
                   isWinner
-                  caption={tournament.title}
+                  tournamentTitle={tournament.title}
                   preload={index < PRELOAD_COUNT}
                 />
               </Link>

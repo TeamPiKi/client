@@ -24,6 +24,7 @@ export const getExploreWish = async (wishId: number): Promise<ExploreWishDetailT
       item: {
         name: item.name ?? '',
         price: item.price ?? 0,
+        originalPrice: item.originalPrice,
         discountRate: item.discountRate,
         imageUrl: item.imageUrl ?? '',
         sourceUrl: item.sourceUrl,

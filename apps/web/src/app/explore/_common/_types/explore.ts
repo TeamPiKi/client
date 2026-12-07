@@ -113,6 +113,7 @@ export type ExploreDetailViewT = {
   item: {
     name: string;
     price: number;
+    originalPrice: number | null;
     discountRate: number | null;
     imageUrl: string;
     /** 링크로 담은 경우에만 존재 */

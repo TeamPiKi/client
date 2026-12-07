@@ -9,6 +9,7 @@ type ItemT = {
   method: ItemExtractMethodT | null;
   userInput: boolean;
   refreshing: boolean;
+  originalPrice: number | null;
   discountRate: number | null;
 } & (
   | {
