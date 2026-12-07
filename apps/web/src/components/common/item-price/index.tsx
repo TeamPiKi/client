@@ -9,7 +9,7 @@ type ItemPriceProps = {
 function ItemPrice({ price, originalPrice, discountRate }: ItemPriceProps) {
   return (
     <div className="flex flex-col gap-1">
-      {!!discountRate && !!originalPrice && originalPrice > price && (
+      {discountRate !== null && originalPrice !== null && originalPrice > price && (
         <del className="body-2-medium text-text-neutral-tertiary">
           {formatPrice(String(originalPrice))}
         </del>
