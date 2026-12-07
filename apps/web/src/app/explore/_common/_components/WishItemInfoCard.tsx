@@ -1,5 +1,5 @@
 import { HeartIconFill } from '@/assets/icons';
-import formatPrice from '@/utils/formatPrice';
+import ItemPrice from '@/components/common/item-price';
 
 type WishItemInfoCardProps = {
   name: string;
@@ -24,17 +24,7 @@ function WishItemInfoCard({
       </p>
       <div className="flex flex-col gap-2">
         <h2 className="line-clamp-2 body-1-medium break-keep text-text-neutral-primary">{name}</h2>
-        <div className="flex flex-col gap-1">
-          {!!discountRate && !!originalPrice && originalPrice > price && (
-            <del className="body-2-medium text-text-neutral-tertiary">
-              {formatPrice(String(originalPrice))}
-            </del>
-          )}
-          <p className="flex gap-1 heading-2-semibold">
-            {!!discountRate && <span className="text-text-accent">{discountRate}%</span>}
-            <span className="text-text-neutral-primary">{formatPrice(String(price))}</span>
-          </p>
-        </div>
+        <ItemPrice price={price} originalPrice={originalPrice} discountRate={discountRate} />
       </div>
     </div>
   );

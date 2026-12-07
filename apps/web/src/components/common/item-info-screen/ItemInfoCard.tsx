@@ -1,8 +1,8 @@
 import { EditIconFill, TagIconFill } from '@/assets/icons';
+import ItemPrice from '@/components/common/item-price';
 import Spacing from '@/components/spacing';
 import CircularSpinner from '@/components/spinner/CircularSpinner';
 import { cn } from '@/utils/cn';
-import formatPrice from '@/utils/formatPrice';
 
 import type { PriceRefreshT } from './itemInfoScreen.type';
 
@@ -10,7 +10,7 @@ type ItemInfoCardProps = {
   name: string;
   price: number;
   originalPrice: number | null;
-  discountRate?: number | null;
+  discountRate: number | null;
   /** 링크로 담은 상품에만 전달 — 없으면 새로고침 버튼을 노출하지 않는다 */
   priceRefresh?: PriceRefreshT;
   /** 없으면 조회 전용 — 수정 버튼을 노출하지 않는다 */
@@ -36,17 +36,7 @@ function ItemInfoCard({
 
         <Spacing size={8} />
 
-        <div className="flex flex-col gap-1">
-          {!!discountRate && !!originalPrice && originalPrice > price && (
-            <del className="body-2-medium text-text-neutral-tertiary">
-              {formatPrice(String(originalPrice))}
-            </del>
-          )}
-          <p className="flex gap-1 heading-2-semibold">
-            {!!discountRate && <span className="text-bg-accent">{discountRate}%</span>}
-            <span className="text-text-neutral-primary">{formatPrice(String(price))}</span>
-          </p>
-        </div>
+        <ItemPrice price={price} originalPrice={originalPrice} discountRate={discountRate} />
 
         {(priceRefresh || onEdit) && (
           <>
