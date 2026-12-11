@@ -43,6 +43,7 @@ describe('getRouteType', () => {
 
     expect(getRouteType('/tournament/1/result')).toBe('AUTHORIZED');
     expect(getRouteType('/tournament/1/result/group')).toBe('AUTHORIZED');
+    expect(getRouteType('/tournament/1/giveaway')).toBe('AUTHORIZED');
   });
 
   it('소셜 로그인 콜백은 provider 세그먼트가 딱 하나일 때만 공개다', () => {

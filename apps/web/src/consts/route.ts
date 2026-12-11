@@ -54,4 +54,5 @@ export const ROUTES = {
   TOURNAMENT_MATCH: (tournamentId: number) => `/tournament/${tournamentId}/match`,
   TOURNAMENT_RESULT: (tournamentId: number) => `/tournament/${tournamentId}/result`,
   TOURNAMENT_GROUP_RESULT: (tournamentId: number) => `/tournament/${tournamentId}/result/group`,
+  TOURNAMENT_GIVEAWAY: (tournamentId: number) => `/tournament/${tournamentId}/giveaway`,
 } as const;
