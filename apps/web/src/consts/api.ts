@@ -76,4 +76,8 @@ export const ENDPOINTS = {
 
   /** FCM */
   FCM_TOKENS: '/api/v1/fcm/tokens',
+
+  /** 이벤트 응모 */
+  GIVEAWAY_ENTRIES: '/api/v1/giveaways/entries',
+  GIVEAWAY_CAPTURE_UPLOAD: '/api/v1/giveaways/entries/capture-upload',
 } as const;

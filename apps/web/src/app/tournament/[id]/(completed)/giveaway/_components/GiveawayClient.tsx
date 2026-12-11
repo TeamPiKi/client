@@ -6,10 +6,17 @@ import { Header, HeaderIcon } from '@/components/header';
 import { ROUTES } from '@/consts/route';
 import { TOURNAMENT_STATUS } from '@/consts/tournament';
 import { useBackWithFallback } from '@/hooks/useBackWithFallback';
+import { cn } from '@/utils/cn';
 
 import { useGetTournament } from '../../../_common/_hooks/useGetTournament';
-import type { GiveawayCaptureT, GiveawayStepT } from '../_types/giveaway';
+import type {
+  GiveawayCaptureT,
+  GiveawayStepT,
+  PostGiveawayEntryResponseT,
+} from '../_types/giveaway';
 import CaptureUploadStep from './CaptureUploadStep';
+import EntryComplete from './EntryComplete';
+import EntryInfoStep from './EntryInfoStep';
 import GiveawayStepper from './GiveawayStepper';
 import StoryShareStep from './StoryShareStep';
 
@@ -26,6 +33,7 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
   const [date] = useState(() => new Date());
   const [step, setStep] = useState<GiveawayStepT>(1);
   const [capture, setCapture] = useState<GiveawayCaptureT | null>(null);
+  const [entry, setEntry] = useState<PostGiveawayEntryResponseT | null>(null);
 
   useEffect(() => {
     if (!capture) return;
@@ -35,7 +43,7 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
   if (tournamentData.status !== TOURNAMENT_STATUS.COMPLETED) return null;
 
   const handleBack = () => {
-    if (step > 1) {
+    if (!entry && step > 1) {
       setStep(prev => (prev - 1) as GiveawayStepT);
       return;
     }
@@ -43,7 +51,12 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
   };
 
   return (
-    <main className="flex h-dvh flex-col bg-bg-layer-default pt-padding-top pb-25">
+    <main
+      className={cn(
+        'flex h-dvh flex-col pt-padding-top pb-25',
+        entry ? 'bg-bg-layer-basement' : 'bg-bg-layer-default'
+      )}
+    >
       <div className="px-5">
         <Header
           left={<HeaderIcon name="BACK" onClick={handleBack} />}
@@ -51,28 +64,34 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 py-6">
-        <GiveawayStepper currentStep={step} />
+      {entry ? (
+        <EntryComplete entry={entry} />
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 py-6">
+          <GiveawayStepper currentStep={step} />
 
-        {step === 1 && (
-          <StoryShareStep
-            tournamentId={tournamentId}
-            tournamentName={tournamentData.name}
-            result={tournamentData.completed.result}
-            date={date}
-            isApp={isApp}
-            onShared={() => setStep(2)}
-          />
-        )}
+          {step === 1 && (
+            <StoryShareStep
+              tournamentId={tournamentId}
+              tournamentName={tournamentData.name}
+              result={tournamentData.completed.result}
+              date={date}
+              isApp={isApp}
+              onShared={() => setStep(2)}
+            />
+          )}
 
-        {step === 2 && (
-          <CaptureUploadStep
-            capture={capture}
-            onCaptureChange={setCapture}
-            onNext={() => setStep(3)}
-          />
-        )}
-      </div>
+          {step === 2 && (
+            <CaptureUploadStep
+              capture={capture}
+              onCaptureChange={setCapture}
+              onNext={() => setStep(3)}
+            />
+          )}
+
+          {step === 3 && capture && <EntryInfoStep capture={capture} onEntered={setEntry} />}
+        </div>
+      )}
     </main>
   );
 }
