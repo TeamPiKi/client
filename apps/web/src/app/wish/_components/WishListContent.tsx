@@ -46,7 +46,6 @@ function WishListContent() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useShareIntentWish();
-  const { userData } = useGetMe();
   const {
     mode,
     selectedWishIds,
@@ -107,23 +106,15 @@ function WishListContent() {
             <CollapsibleTitle
               title="내 위시리스트"
               right={
-                userData.identityType === 'MEMBER' && (
-                  <Link
-                    href={ROUTES.PROFILE(userData.id)}
-                    aria-label="내 프로필"
-                    className="flex size-[30px] shrink-0 items-center justify-center"
-                  >
-                    <span className="relative size-6 overflow-hidden rounded-full">
-                      <BaseImage
-                        src={userData.profileImage}
-                        alt=""
-                        sizes="24px"
-                        className="object-cover"
-                        loadingFallback={<Skeleton shape="circle" className="absolute inset-0" />}
-                      />
+                <Suspense
+                  fallback={
+                    <span className="flex size-[30px] shrink-0 items-center justify-center">
+                      <Skeleton shape="circle" className="size-6" />
                     </span>
-                  </Link>
-                )
+                  }
+                >
+                  <MyProfileLink />
+                </Suspense>
               }
             />
             <div>
@@ -173,6 +164,30 @@ function WishListContent() {
 
       {isSearchOpen && <WishSearch onClose={() => setIsSearchOpen(false)} />}
     </>
+  );
+}
+
+function MyProfileLink() {
+  const { userData } = useGetMe();
+
+  if (userData.identityType !== 'MEMBER') return null;
+
+  return (
+    <Link
+      href={ROUTES.PROFILE(userData.id)}
+      aria-label="내 프로필"
+      className="flex size-[30px] shrink-0 items-center justify-center"
+    >
+      <span className="relative size-6 overflow-hidden rounded-full">
+        <BaseImage
+          src={userData.profileImage}
+          alt=""
+          sizes="24px"
+          className="object-cover"
+          loadingFallback={<Skeleton shape="circle" className="absolute inset-0" />}
+        />
+      </span>
+    </Link>
   );
 }
 
