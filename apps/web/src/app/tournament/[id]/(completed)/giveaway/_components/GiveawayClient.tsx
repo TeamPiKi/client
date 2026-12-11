@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Header, HeaderIcon } from '@/components/header';
 import { ROUTES } from '@/consts/route';
@@ -8,7 +8,8 @@ import { TOURNAMENT_STATUS } from '@/consts/tournament';
 import { useBackWithFallback } from '@/hooks/useBackWithFallback';
 
 import { useGetTournament } from '../../../_common/_hooks/useGetTournament';
-import type { GiveawayStepT } from '../_types/giveaway';
+import type { GiveawayCaptureT, GiveawayStepT } from '../_types/giveaway';
+import CaptureUploadStep from './CaptureUploadStep';
 import GiveawayStepper from './GiveawayStepper';
 import StoryShareStep from './StoryShareStep';
 
@@ -24,6 +25,12 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
 
   const [date] = useState(() => new Date());
   const [step, setStep] = useState<GiveawayStepT>(1);
+  const [capture, setCapture] = useState<GiveawayCaptureT | null>(null);
+
+  useEffect(() => {
+    if (!capture) return;
+    return () => URL.revokeObjectURL(capture.previewUrl);
+  }, [capture]);
 
   if (tournamentData.status !== TOURNAMENT_STATUS.COMPLETED) return null;
 
@@ -55,6 +62,14 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
             date={date}
             isApp={isApp}
             onShared={() => setStep(2)}
+          />
+        )}
+
+        {step === 2 && (
+          <CaptureUploadStep
+            capture={capture}
+            onCaptureChange={setCapture}
+            onNext={() => setStep(3)}
           />
         )}
       </div>
