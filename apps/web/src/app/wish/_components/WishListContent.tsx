@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { toast } from 'sonner';
 
 import { foldersQueryOptions } from '@/apis/getFolders';
@@ -17,7 +17,6 @@ import Skeleton from '@/components/skeleton';
 import { ROUTES } from '@/consts/route';
 import { Z_INDEX } from '@/consts/zIndex';
 import { useGetMe } from '@/hooks/useGetMe';
-import { useGetWishesCount } from '@/hooks/useGetWishesCount';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import type { FolderT } from '@/types/folder';
 import { cn } from '@/utils/cn';
@@ -43,17 +42,11 @@ import WishTabSummary from './WishTabSummary';
 function WishListContent() {
   const searchParams = useSearchParams();
   const activeTab = parseWishTabParam(searchParams.get('tab'));
-  const isFolderTab = activeTab === WISH_TAB.FOLDER;
-  const { userData } = useGetMe();
 
-  const handleTabChange = (tab: WishTabT) => {
-    if (tab !== activeTab) replaceUrlKeepingState(WISH_TAB_PATH[tab]);
-  };
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useShareIntentWish();
-
-  const { wishesCountData } = useGetWishesCount();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { userData } = useGetMe();
   const {
     mode,
     selectedWishIds,
@@ -62,7 +55,6 @@ function WishListContent() {
     handleEnterEditMode,
     handleExitEditMode,
   } = useWishEditMode();
-
   const { postFolderWishesMutation } = usePostFolderWishes({
     onSuccess: folder => {
       handleClearSelection();
@@ -70,6 +62,10 @@ function WishListContent() {
     },
   });
   const { deleteWishesMutation } = useDeleteWishes({ onSuccess: handleClearSelection });
+
+  const handleTabChange = (tab: WishTabT) => {
+    if (tab !== activeTab) replaceUrlKeepingState(WISH_TAB_PATH[tab]);
+  };
 
   /** 전체 위시에서는 기존 소속 폴더를 유지한 채 대상 폴더에 추가 */
   const handleMove = (folder: FolderT) =>
@@ -80,7 +76,7 @@ function WishListContent() {
   const queryClient = useQueryClient();
   const pullToRefresh = usePullToRefresh(
     () =>
-      isFolderTab
+      activeTab === WISH_TAB.FOLDER
         ? queryClient.refetchQueries(
             { queryKey: foldersQueryOptions.queryKey },
             { throwOnError: true }
@@ -100,7 +96,7 @@ function WishListContent() {
       <div
         className={cn(
           'sticky top-0 flex flex-col gap-6 bg-bg-layer-default px-5 pt-padding-top',
-          !isFolderTab && 'pb-6'
+          activeTab !== WISH_TAB.FOLDER && 'pb-6'
         )}
         style={{ zIndex: Z_INDEX.STICKY_HEADER }}
       >
@@ -142,15 +138,17 @@ function WishListContent() {
             </div>
           </>
         )}
-        <WishTabSummary
-          wishCount={wishesCountData}
-          mode={mode}
-          onEdit={handleEnterEditMode}
-          onSearch={() => setIsSearchOpen(true)}
-        />
+        <Suspense fallback={<Skeleton className="h-5 w-16" />}>
+          <WishTabSummary
+            mode={mode}
+            onEdit={handleEnterEditMode}
+            onSearch={() => setIsSearchOpen(true)}
+          />
+        </Suspense>
       </div>
+
       <WishTabContent>
-        {isFolderTab ? (
+        {activeTab === WISH_TAB.FOLDER ? (
           <FolderTabContent />
         ) : (
           <AllWishTabContent
