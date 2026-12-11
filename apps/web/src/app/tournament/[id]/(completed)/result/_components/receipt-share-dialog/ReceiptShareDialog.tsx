@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import Button from '@/components/button';
@@ -10,7 +10,6 @@ import { ANALYTICS_EVENT } from '@/consts/analytics';
 import { useInstagramStoryShare } from '@/hooks/useInstagramStoryShare';
 import { logAnalyticsEvent } from '@/utils/analytics';
 import { captureNonApiError } from '@/utils/captureError';
-import { isWebview } from '@/utils/webBridge';
 
 import type { RankedProductT } from '../../../../_common/_types/tournament';
 import ReceiptShareCaptureLayer from '../../../_common/_components/ReceiptShareCaptureLayer';
@@ -46,19 +45,6 @@ function ReceiptShareDialog({
   const [isSharingLink, setIsSharingLink] = useState(false);
   const isSharingLinkRef = useRef(false);
   const { shareToStory, isSharing } = useInstagramStoryShare();
-
-  /**
-   * 스토리 공유는 네이티브 전용.
-   * 서버가 UA 로 판정한 값을 우선 쓴다 — 클라에서만 판정하면 hydration 후에야 정해져
-   * 시트가 열린 뒤 버튼이 하나 늘며 뒤늦게 나타난다.
-   * UA 가 없는 구버전 앱을 위해 클라 판정(window 객체)을 fallback 으로 둔다.
-   */
-  const isWebviewByClient = useSyncExternalStore(
-    () => () => {},
-    () => isWebview(),
-    () => false
-  );
-  const isAppEnvironment = isApp || isWebviewByClient;
 
   /** 시트가 열릴 때 한 번만 캡처하고, 그 blob 을 모든 액션이 재사용한다 */
   useEffect(() => {
@@ -198,7 +184,7 @@ function ReceiptShareDialog({
                 공유하기
               </Button>
 
-              {isAppEnvironment && (
+              {isApp && (
                 <button
                   type="button"
                   disabled={!imageBlob || isSharing}
