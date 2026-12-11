@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { parseIdParam } from '@/utils/parseIdParam';
 import { getQueryClient } from '@/utils/queryClient';
 
-import { getTournament } from '../../_common/_apis/getTournament';
+import { getTournament } from '../../../_common/_apis/getTournament';
 import { getGroupResult } from '../_apis/getGroupResult';
 import GroupResultClient from './_components/GroupResultClient';
 

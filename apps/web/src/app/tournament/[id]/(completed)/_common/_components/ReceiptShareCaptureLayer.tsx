@@ -3,7 +3,7 @@ import { forwardRef, useLayoutEffect, useRef } from 'react';
 import PikiLogoCart from '@/assets/images/piki-logo-cart.svg';
 
 import type { RankedProductT } from '../../../_common/_types/tournament';
-import ReceiptPaper from '../ReceiptPaper';
+import ReceiptPaper from './ReceiptPaper';
 
 /** 좁은 폭으로 레이아웃한 뒤 zoom 으로 확대해 최종 폭을 만든다 */
 const RECEIPT_PAPER_WIDTH_PX = 370;

@@ -1,4 +1,8 @@
 import type {
+  GetGroupResultResponseT,
+  GroupResultParticipantT,
+} from '@/app/tournament/[id]/(completed)/result/_types/groupResult';
+import type {
   GetTournamentCompletedResponseT,
   GetTournamentInProgressResponseT,
   GetTournamentPendingResponseT,
@@ -6,10 +10,6 @@ import type {
   TournamentMatchT,
 } from '@/app/tournament/[id]/_common/_types/tournamentResponse';
 import type { GetTournamentItemResponseT } from '@/app/tournament/[id]/item/[itemId]/_types/tournamentItem';
-import type {
-  GetGroupResultResponseT,
-  GroupResultParticipantT,
-} from '@/app/tournament/[id]/result/_types/groupResult';
 import type {
   GetInvitePreviewResponseT,
   GetTournamentListResponseT,

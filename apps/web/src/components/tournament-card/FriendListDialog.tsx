@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useGetGroupResult } from '@/app/tournament/[id]/result/_hooks/useGetGroupResult';
+import { useGetGroupResult } from '@/app/tournament/[id]/(completed)/result/_hooks/useGetGroupResult';
 import { ProfileCircledFilledIconOutline } from '@/assets/icons';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/dialog';
 import Spinner from '@/components/spinner';

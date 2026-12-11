@@ -22,11 +22,11 @@ import { useBackWithFallback } from '@/hooks/useBackWithFallback';
 import { logAnalyticsEvent } from '@/utils/analytics';
 import { cn } from '@/utils/cn';
 
-import { useGetTournament } from '../../../_common/_hooks/useGetTournament';
+import { useGetTournament } from '../../../../_common/_hooks/useGetTournament';
+import { formatDate, formatTime } from '../../../_common/_utils/formatReceipt';
 import ReceiptDrawMachine from '../../_components/ReceiptDrawMachine';
 import { useGetGroupResult } from '../../_hooks/useGetGroupResult';
 import type { GroupResultItemT } from '../../_types/groupResult';
-import { formatDate, formatTime } from '../../_utils/formatReceipt';
 import ChooserLockOverlay from './ChooserLockOverlay';
 
 const kodeMono = Kode_Mono({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });

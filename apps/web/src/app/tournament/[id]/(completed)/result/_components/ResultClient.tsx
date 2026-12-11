@@ -19,10 +19,10 @@ import { Z_INDEX } from '@/consts/zIndex';
 import { logAnalyticsEvent } from '@/utils/analytics';
 import { getLoginPath } from '@/utils/loginRedirect';
 
-import GuestSignupBanner from '../../../_common/_components/GuestSignupBanner';
-import { useGetTournament } from '../../_common/_hooks/useGetTournament';
+import GuestSignupBanner from '../../../../_common/_components/GuestSignupBanner';
+import { useGetTournament } from '../../../_common/_hooks/useGetTournament';
+import ReceiptPaper from '../../_common/_components/ReceiptPaper';
 import ReceiptDrawMachine from './ReceiptDrawMachine';
-import ReceiptPaper from './ReceiptPaper';
 import GroupResultEntryCard from './group-result-entry-card/GroupResultEntryCard';
 import PlateShareDialog from './plate-share-dialog/PlateShareDialog';
 import ReceiptShareDialog from './receipt-share-dialog/ReceiptShareDialog';

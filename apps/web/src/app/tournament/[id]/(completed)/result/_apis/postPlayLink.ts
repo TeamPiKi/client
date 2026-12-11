@@ -2,7 +2,7 @@ import { clientApi } from '@/apis/client';
 import { ENDPOINTS } from '@/consts/api';
 import type { ApiResponseT } from '@/types/api';
 
-import type { PostPlayLinkResponseT } from '../../_common/_types/tournamentResponse';
+import type { PostPlayLinkResponseT } from '../../../_common/_types/tournamentResponse';
 
 /**
  * 플레이 링크 생성/갱신 (소유자 전용).

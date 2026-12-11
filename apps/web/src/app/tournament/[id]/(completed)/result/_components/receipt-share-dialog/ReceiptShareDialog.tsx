@@ -12,9 +12,12 @@ import { logAnalyticsEvent } from '@/utils/analytics';
 import { captureNonApiError } from '@/utils/captureError';
 import { isWebview } from '@/utils/webBridge';
 
-import type { RankedProductT } from '../../../_common/_types/tournament';
-import { captureReceiptImage, shareReceiptImageFile } from '../../_utils/shareReceiptImage';
-import ReceiptShareCaptureLayer from './ReceiptShareCaptureLayer';
+import type { RankedProductT } from '../../../../_common/_types/tournament';
+import ReceiptShareCaptureLayer from '../../../_common/_components/ReceiptShareCaptureLayer';
+import {
+  captureReceiptImage,
+  shareReceiptImageFile,
+} from '../../../_common/_utils/shareReceiptImage';
 
 type ReceiptShareDialogProps = {
   open: boolean;
