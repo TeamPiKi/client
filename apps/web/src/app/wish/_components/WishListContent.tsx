@@ -34,6 +34,8 @@ import { WISH_TAB, WISH_TABS, WISH_TAB_PANEL_ID, WISH_TAB_PATH } from '../_const
 import { useShareIntentWish } from '../_hooks/useShareIntentWish';
 import type { WishTabT } from '../_types/wishTab';
 import { parseWishTabParam } from '../_utils/wishSearchParams';
+import AllWishTabContent from './AllWishTabContent';
+import FolderTabContent from './FolderTabContent';
 import WishSearch from './WishSearch';
 import WishTabContent from './WishTabContent';
 import WishTabSummary from './WishTabSummary';
@@ -147,11 +149,17 @@ function WishListContent() {
           onSearch={() => setIsSearchOpen(true)}
         />
       </div>
-      <WishTabContent
-        allWishTabContentProps={{
-          ...(mode === WISH_MODE.EDIT && { selectedWishIds, onToggleSelect: handleToggleSelect }),
-        }}
-      />
+      <WishTabContent>
+        {isFolderTab ? (
+          <FolderTabContent />
+        ) : (
+          <AllWishTabContent
+            isEditMode={mode === WISH_MODE.EDIT}
+            selectedWishIds={selectedWishIds}
+            onToggleSelect={handleToggleSelect}
+          />
+        )}
+      </WishTabContent>
 
       {mode === WISH_MODE.EDIT && (
         <WishEditActionBar

@@ -1,21 +1,19 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { getScrollContainer } from '@/utils/scrollRestoration';
 
-import { WISH_TAB, WISH_TAB_PANEL_ID } from '../_consts/wishTab';
-import type { AllWishTabContentProps, WishTabT } from '../_types/wishTab';
+import { WISH_TAB_PANEL_ID } from '../_consts/wishTab';
+import type { WishTabT } from '../_types/wishTab';
 import { parseWishTabParam } from '../_utils/wishSearchParams';
-import AllWishTabContent from './AllWishTabContent';
-import FolderTabContent from './FolderTabContent';
 
 type WishTabContentProps = {
-  allWishTabContentProps: AllWishTabContentProps;
+  children: ReactNode;
 };
 
-function WishTabContent({ allWishTabContentProps }: WishTabContentProps) {
+function WishTabContent({ children }: WishTabContentProps) {
   const searchParams = useSearchParams();
   const activeTab = parseWishTabParam(searchParams.get('tab'));
 
@@ -45,11 +43,7 @@ function WishTabContent({ allWishTabContentProps }: WishTabContentProps) {
 
   return (
     <div id={WISH_TAB_PANEL_ID} role="tabpanel" aria-labelledby={`wish-tab-${activeTab}`}>
-      {activeTab === WISH_TAB.FOLDER ? (
-        <FolderTabContent />
-      ) : (
-        <AllWishTabContent {...allWishTabContentProps} />
-      )}
+      {children}
     </div>
   );
 }
