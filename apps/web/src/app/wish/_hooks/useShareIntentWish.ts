@@ -5,8 +5,7 @@ import {
   WEBBRIDGE_MESSAGE_TYPE,
   WEB_REQ_READY_PAYLOAD_TYPE,
 } from '@piki/core';
-import { useIsFetching } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 
 import { usePostWishLink } from '@/hooks/usePostWishLink';
@@ -31,9 +30,6 @@ const getUrlFromShareIntent = (payload: ShareIntentPayloadT): string | null => {
 /** 앱 공유(ShareIntent)로 전달된 상품 URL을 위시리스트에 등록 */
 export const useShareIntentWish = () => {
   const { postWishLinkMutation } = usePostWishLink({ isExternalShare: true });
-  const isFetchingWishes = useIsFetching({ queryKey: ['wishlists'] }) > 0;
-
-  const hasSentReadyRef = useRef(false);
 
   const handleShareIntent = useCallback(
     (payload: ShareIntentPayloadT) => {
@@ -50,16 +46,15 @@ export const useShareIntentWish = () => {
 
   /** RN에 share intent 수신 준비 완료 알림 */
   useEffect(() => {
-    if (!isWebview() || isFetchingWishes || hasSentReadyRef.current) return;
+    if (!isWebview()) return;
 
-    hasSentReadyRef.current = true;
     WebBridge.postMessage({
       type: WEBBRIDGE_MESSAGE_TYPE.WEB_REQ_READY,
       payload: {
         type: WEB_REQ_READY_PAYLOAD_TYPE.SHARE_INTENT,
       },
     });
-  }, [isFetchingWishes]);
+  }, []);
 
   useWebBridgeMessage(
     useCallback(
