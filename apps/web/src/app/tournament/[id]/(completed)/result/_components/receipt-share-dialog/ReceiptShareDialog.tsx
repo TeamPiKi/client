@@ -1,22 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
-
 import Button from '@/components/button';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/drawer';
 import Skeleton from '@/components/skeleton';
 import { ANALYTICS_EVENT } from '@/consts/analytics';
-import { useInstagramStoryShare } from '@/hooks/useInstagramStoryShare';
 import { logAnalyticsEvent } from '@/utils/analytics';
-import { captureNonApiError } from '@/utils/captureError';
 
 import type { RankedProductT } from '../../../../_common/_types/tournament';
 import ReceiptShareCaptureLayer from '../../../_common/_components/ReceiptShareCaptureLayer';
-import {
-  captureReceiptImage,
-  shareReceiptImageFile,
-} from '../../../_common/_utils/shareReceiptImage';
+import { useReceiptShare } from '../../../_common/_hooks/useReceiptShare';
 
 type ReceiptShareDialogProps = {
   open: boolean;
@@ -38,69 +30,21 @@ function ReceiptShareDialog({
   date,
   isApp = false,
 }: ReceiptShareDialogProps) {
-  const captureLayerRef = useRef<HTMLDivElement | null>(null);
-  const [imageBlob, setImageBlob] = useState<Blob | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  /** state 는 버튼 비활성화용, ref 는 즉시 차단용 */
-  const [isSharingLink, setIsSharingLink] = useState(false);
-  const isSharingLinkRef = useRef(false);
-  const { shareToStory, isSharing } = useInstagramStoryShare();
-
-  /** 시트가 열릴 때 한 번만 캡처하고, 그 blob 을 모든 액션이 재사용한다 */
-  useEffect(() => {
-    if (!open) return;
-
-    let objectUrl: string | null = null;
-    let isActive = true;
-
-    const capture = async () => {
-      const element = captureLayerRef.current;
-      if (!element) return;
-
-      try {
-        const blob = await captureReceiptImage(element);
-        if (!isActive) return;
-
-        objectUrl = URL.createObjectURL(blob);
-        setImageBlob(blob);
-        setPreviewUrl(objectUrl);
-      } catch (error) {
-        if (!isActive) return;
-        captureNonApiError(error);
-        toast.error('영수증 이미지를 만들지 못했어요');
-      }
-    };
-
-    void capture();
-
-    return () => {
-      isActive = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      setImageBlob(null);
-      setPreviewUrl(null);
-    };
-  }, [open]);
+  const {
+    captureLayerRef,
+    previewUrl,
+    isReady,
+    isSharingStory,
+    isSharingFile,
+    shareToStory,
+    shareFile,
+  } = useReceiptShare({
+    enabled: open,
+    unsupportedFileShareMessage: '이 환경에서는 공유를 지원하지 않아요. 저장을 이용해주세요.',
+  });
 
   const handleShareToStory = async () => {
-    if (!imageBlob) return;
-
-    const status = await shareToStory(imageBlob);
-
-    /** WebBridge 가 이미 업데이트 안내를 띄웠다 */
-    if (status === 'blocked') return;
-
-    /** 연타로 인한 중복 호출 — 안내 없이 무시 */
-    if (status === 'busy') return;
-
-    if (status === 'notInstalled') {
-      toast.warning('인스타그램 앱을 설치하면 스토리에 공유할 수 있어요.');
-      return;
-    }
-
-    if (status === 'error') {
-      toast.error('스토리 공유에 실패했어요. 잠시 후 다시 시도해주세요.');
-      return;
-    }
+    if (!(await shareToStory())) return;
 
     logAnalyticsEvent(ANALYTICS_EVENT.RECEIPT_SHARE, {
       tournament_id: tournamentId,
@@ -110,25 +54,7 @@ function ReceiptShareDialog({
   };
 
   const handleShareLink = async () => {
-    if (!imageBlob) return;
-    /** 연타 방지 — state 는 리렌더 후에야 반영돼 그 사이 클릭을 막지 못한다 */
-    if (isSharingLinkRef.current) return;
-
-    isSharingLinkRef.current = true;
-    setIsSharingLink(true);
-
-    const shareResult = await shareReceiptImageFile(imageBlob).finally(() => {
-      isSharingLinkRef.current = false;
-      setIsSharingLink(false);
-    });
-
-    /** 이미 열린 공유 시트에서 발생한 중복 호출 — 사용자 입장에선 정상이므로 조용히 무시한다 */
-    if (shareResult === 'busy') return;
-    if (shareResult === 'unsupported') {
-      toast.warning('이 환경에서는 공유를 지원하지 않아요. 저장을 이용해주세요.');
-      return;
-    }
-    if (shareResult === 'cancelled') return;
+    if (!(await shareFile())) return;
 
     logAnalyticsEvent(ANALYTICS_EVENT.RECEIPT_SHARE, {
       tournament_id: tournamentId,
@@ -178,7 +104,7 @@ function ReceiptShareDialog({
                 variant="primary"
                 size="lg"
                 className="w-full"
-                disabled={!imageBlob || isSharingLink}
+                disabled={!isReady || isSharingFile}
                 onClick={handleShareLink}
               >
                 공유하기
@@ -187,7 +113,7 @@ function ReceiptShareDialog({
               {isApp && (
                 <button
                   type="button"
-                  disabled={!imageBlob || isSharing}
+                  disabled={!isReady || isSharingStory}
                   onClick={handleShareToStory}
                   className="cursor-pointer body-2-medium text-text-neutral-secondary disabled:cursor-not-allowed disabled:opacity-40"
                 >
