@@ -7,6 +7,7 @@ import SparkleBottom from '../_assets/entry-complete-sparkle-bottom.svg';
 import SparkleLeft from '../_assets/entry-complete-sparkle-left.svg';
 import SparkleTop from '../_assets/entry-complete-sparkle-top.svg';
 import type { PostGiveawayEntryResponseT } from '../_types/giveaway';
+import './EntryComplete.css';
 
 type EntryCompleteProps = {
   entry: PostGiveawayEntryResponseT;
@@ -23,9 +24,9 @@ function EntryComplete({ entry }: EntryCompleteProps) {
     <>
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-5 pb-6">
         <div aria-hidden className="relative h-[79.6px] w-[116.9px]">
-          <SparkleTop className="absolute top-0 right-0 animate-giveaway-sparkle-top" />
-          <SparkleBottom className="absolute right-[10.79%] bottom-0 animate-giveaway-sparkle-bottom" />
-          <SparkleLeft className="absolute top-[47.54%] left-0 animate-giveaway-sparkle-left" />
+          <SparkleTop className="giveaway-sparkle-top absolute top-0 right-0" />
+          <SparkleBottom className="giveaway-sparkle-bottom absolute right-[10.79%] bottom-0" />
+          <SparkleLeft className="giveaway-sparkle-left absolute top-[47.54%] left-0" />
           <BasketIllustration className="absolute top-[6.86px] left-[22.47px]" />
         </div>
 

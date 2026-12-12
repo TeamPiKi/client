@@ -1,0 +1,75 @@
+@keyframes giveaway-sparkle-top {
+  0%,
+  33.45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  45.45%,
+  51.45% {
+    opacity: 0.08;
+    transform: scale(0.58);
+  }
+  62.45% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  72.45%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes giveaway-sparkle-bottom {
+  0%,
+  27.58% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  36.58% {
+    opacity: 0.24;
+    transform: scale(0.65);
+  }
+  46.58% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  55.98%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes giveaway-sparkle-left {
+  0%,
+  24% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  33% {
+    opacity: 0.26;
+    transform: scale(0.68);
+  }
+  43% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  52.4%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.giveaway-sparkle-top {
+  animation: giveaway-sparkle-top 3s ease-in-out infinite;
+}
+
+.giveaway-sparkle-bottom {
+  animation: giveaway-sparkle-bottom 3s ease-in-out infinite;
+}
+
+.giveaway-sparkle-left {
+  animation: giveaway-sparkle-left 3s ease-in-out infinite;
+}
