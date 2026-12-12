@@ -47,7 +47,7 @@ function CaptureUploadStep({ capture, onCaptureChange, onNext }: CaptureUploadSt
           <img
             src={capture.previewUrl}
             alt="올린 스토리 캡처"
-            className="aspect-9/16 min-h-0 w-45 rounded-xl bg-bg-neutral-tertiary object-cover"
+            className="aspect-9/16 min-h-0 w-45 rounded-xl bg-black object-contain"
           />
           <button
             type="button"
