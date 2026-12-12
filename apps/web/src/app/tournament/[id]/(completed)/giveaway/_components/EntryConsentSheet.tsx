@@ -12,7 +12,7 @@ import {
   DrawerTitle,
 } from '@/components/drawer';
 
-import { ENTRY_TERMS, type EntryTermsKeyT } from '../_consts/entryTerms';
+import { ENTRY_TERMS } from '../_consts/entryTerms';
 import type { GiveawayConsentT } from '../_types/giveaway';
 import EntryTermsDetail from './EntryTermsDetail';
 
@@ -25,31 +25,18 @@ type EntryConsentSheetProps = {
 
 function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryConsentSheetProps) {
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
-  const [marketingAgreed, setMarketingAgreed] = useState(false);
-  const [viewingTerms, setViewingTerms] = useState<EntryTermsKeyT | null>(null);
-  const isAllAgreed = privacyAgreed && marketingAgreed;
-
-  const termsItems = [
-    { key: 'privacy', checked: privacyAgreed, onCheckedChange: setPrivacyAgreed },
-    { key: 'marketing', checked: marketingAgreed, onCheckedChange: setMarketingAgreed },
-  ] as const;
-
-  const handleAllChange = (checked: boolean) => {
-    setPrivacyAgreed(checked);
-    setMarketingAgreed(checked);
-  };
+  const [isViewingTerms, setIsViewingTerms] = useState(false);
 
   const handleTermsAgree = () => {
-    if (viewingTerms === 'privacy') setPrivacyAgreed(true);
-    if (viewingTerms === 'marketing') setMarketingAgreed(true);
-    setViewingTerms(null);
+    setPrivacyAgreed(true);
+    setIsViewingTerms(false);
   };
 
   return (
     <>
       <Drawer
-        open={open && !viewingTerms}
-        onOpenChange={nextOpen => !isPending && !viewingTerms && onOpenChange(nextOpen)}
+        open={open && !isViewingTerms}
+        onOpenChange={nextOpen => !isPending && !isViewingTerms && onOpenChange(nextOpen)}
       >
         <DrawerContent>
           <DrawerHeader className="gap-1 pb-4">
@@ -61,38 +48,24 @@ function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryCon
             </DrawerDescription>
           </DrawerHeader>
 
-          <div className="flex flex-col gap-3.5 py-2.5">
+          <div className="my-2.5 flex h-7 items-center gap-3 px-4">
             <Checkbox
-              checked={isAllAgreed}
-              onCheckedChange={handleAllChange}
+              checked={privacyAgreed}
+              onCheckedChange={setPrivacyAgreed}
               size="sm"
-              className="h-12.5 rounded-xl bg-bg-layer-basement px-4"
+              className="min-w-0 flex-1"
             >
-              <span className="body-1-semibold text-text-neutral-primary">전체 동의</span>
+              <span className="body-2-regular text-text-neutral-primary">
+                {ENTRY_TERMS.privacy.badge} {ENTRY_TERMS.privacy.title}
+              </span>
             </Checkbox>
-            <div className="flex flex-col gap-4">
-              {termsItems.map(({ key, checked, onCheckedChange }) => (
-                <div key={key} className="flex h-7 items-center gap-3 px-4">
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={onCheckedChange}
-                    size="sm"
-                    className="min-w-0 flex-1"
-                  >
-                    <span className="body-2-regular text-text-neutral-primary">
-                      {ENTRY_TERMS[key].badge} {ENTRY_TERMS[key].title}
-                    </span>
-                  </Checkbox>
-                  <button
-                    type="button"
-                    onClick={() => setViewingTerms(key)}
-                    className="shrink-0 cursor-pointer body-2-medium text-text-neutral-tertiary underline"
-                  >
-                    보기
-                  </button>
-                </div>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsViewingTerms(true)}
+              className="shrink-0 cursor-pointer body-2-medium text-text-neutral-tertiary underline"
+            >
+              보기
+            </button>
           </div>
 
           <div className="pt-4">
@@ -100,7 +73,7 @@ function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryCon
               variant="primary"
               size="lg"
               disabled={!privacyAgreed || isPending}
-              onClick={() => onSubmit({ privacyAgreed, marketingAgreed })}
+              onClick={() => onSubmit({ privacyAgreed, marketingAgreed: false })}
             >
               응모하기
             </Button>
@@ -108,10 +81,10 @@ function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryCon
         </DrawerContent>
       </Drawer>
 
-      {open && viewingTerms && (
+      {open && isViewingTerms && (
         <EntryTermsDetail
-          termsKey={viewingTerms}
-          onBack={() => setViewingTerms(null)}
+          termsKey="privacy"
+          onBack={() => setIsViewingTerms(false)}
           onAgree={handleTermsAgree}
         />
       )}

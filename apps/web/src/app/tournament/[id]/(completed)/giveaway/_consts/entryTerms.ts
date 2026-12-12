@@ -21,20 +21,6 @@ export const ENTRY_TERMS = {
       '만 14세 미만은 이벤트에 참여할 수 없어요.',
     ],
   },
-  marketing: {
-    badge: '[선택]',
-    title: '마케팅 정보 수신 동의',
-    description: ['동의하면 피키의 새로운 소식과 혜택을', '이메일로 가장 먼저 받아볼 수 있어요.'],
-    rows: [
-      { label: '수집 항목', value: ['이메일'] },
-      { label: '이용 목적', value: ['피키 신규 서비스, 이벤트, 혜택 안내'] },
-      { label: '보유 및 이용 기간', value: ['동의 철회 시까지'] },
-    ],
-    notes: [
-      '동의하지 않아도 이벤트 참여에는 영향이 없어요.',
-      '동의한 뒤에도 메일 하단의 수신 거부 링크로 언제든 철회할 수 있어요.',
-    ],
-  },
 } as const;
 
 export type EntryTermsKeyT = keyof typeof ENTRY_TERMS;
