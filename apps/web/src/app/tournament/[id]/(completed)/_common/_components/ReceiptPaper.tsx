@@ -8,7 +8,7 @@ import TrophyBadge from '@/assets/images/tournament/result/trophy-badge.svg';
 import { ROUTES } from '@/consts/route';
 import { cn } from '@/utils/cn';
 
-import type { RankedProductT } from '../../_common/_types/tournament';
+import type { RankedProductT } from '../../../_common/_types/tournament';
 import { formatDate, formatPrice, formatTime } from '../_utils/formatReceipt';
 
 const kodeMono = Kode_Mono({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });

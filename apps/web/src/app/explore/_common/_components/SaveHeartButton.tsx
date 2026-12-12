@@ -5,13 +5,14 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
 import { HeartIconFill, HeartIconOutline } from '@/assets/icons';
+import GuestLoginSheet from '@/components/common/guest-login-sheet';
+import { GUEST_LOGIN_SHEET_COPY } from '@/components/common/guest-login-sheet/guestLoginSheet.const';
 import { GUEST_BLOCK_LOCATION } from '@/consts/guestBlockLocation';
 import { Z_INDEX } from '@/consts/zIndex';
 import { useGetMe } from '@/hooks/useGetMe';
 import { triggerHaptic } from '@/utils/haptic';
 
 import { useDeleteExploreSavedWish } from '../_hooks/useDeleteExploreSavedWish';
-import GuestLoginSheet from './GuestLoginSheet';
 
 type SaveHeartButtonProps = {
   isInMyWish: boolean;
@@ -73,6 +74,7 @@ function SaveHeartButton({ isInMyWish, savedWishId, isPending, onSave }: SaveHea
         open={isLoginSheetOpen}
         onOpenChange={setIsLoginSheetOpen}
         redirectPath={pathname}
+        copy={GUEST_LOGIN_SHEET_COPY.EXPLORE_SAVE}
         location={GUEST_BLOCK_LOCATION.EXPLORE_CARD_SAVE}
       />
     </>

@@ -4,10 +4,10 @@ import { useState } from 'react';
 
 import BottomCta from '@/components/bottom-cta';
 import Button from '@/components/button';
+import GuestLoginSheet from '@/components/common/guest-login-sheet';
+import { GUEST_LOGIN_SHEET_COPY } from '@/components/common/guest-login-sheet/guestLoginSheet.const';
 import { GUEST_BLOCK_LOCATION } from '@/consts/guestBlockLocation';
 import { useGetMe } from '@/hooks/useGetMe';
-
-import GuestLoginSheet from './GuestLoginSheet';
 
 type SaveToMyWishCtaProps = {
   isInMyWish: boolean;
@@ -43,6 +43,7 @@ function SaveToMyWishCta({ isInMyWish, isPending, onSave, redirectPath }: SaveTo
         open={isLoginSheetOpen}
         onOpenChange={setIsLoginSheetOpen}
         redirectPath={redirectPath}
+        copy={GUEST_LOGIN_SHEET_COPY.EXPLORE_SAVE}
         location={GUEST_BLOCK_LOCATION.EXPLORE_WISH_SAVE}
       />
     </>

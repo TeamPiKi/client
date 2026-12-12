@@ -51,4 +51,9 @@ export const QUERY_KEYS = {
     /** 탐색 위시 상세 */
     WISH: (wishId: number) => ['explore', 'wish', wishId] as const,
   },
+  /** 이벤트 응모 */
+  GIVEAWAY: {
+    /** 내 응모 상태 */
+    MY_ENTRY: ['giveaway', 'entries', 'me'] as const,
+  },
 };
