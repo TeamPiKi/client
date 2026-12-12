@@ -128,7 +128,7 @@ function ResultClient({ tournamentId, isGuest = false, isApp = false }: ResultCl
             onClick={handleReceiptSaveClick}
             className="flex-1 border-gray-75 bg-gray-75 text-text-neutral-secondary"
           >
-            영수증 저장
+            영수증 공유
           </Button>
           {canSharePlayLink && (
             <Button
