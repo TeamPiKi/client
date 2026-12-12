@@ -32,6 +32,7 @@ const isMemberAndGuestRoute = (pathname: string) => {
   if (pathname === ROUTES.MYPAGE) return true;
   if (matchesPath(pathname, ROUTES.EXPLORE)) return true;
   if (/^\/profile\/[^/]+$/.test(pathname)) return true;
+  if (pathname === ROUTES.CHRISTMAS_EVENT) return true;
 
   return false;
 };
