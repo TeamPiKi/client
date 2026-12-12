@@ -3,7 +3,9 @@ import { notFound, redirect } from 'next/navigation';
 
 import { ROUTES } from '@/consts/route';
 import { TOURNAMENT_STATUS } from '@/consts/tournament';
+import { getIsGuest } from '@/utils/auth';
 import { getIsApp } from '@/utils/getIsApp';
+import { getLoginPath } from '@/utils/loginRedirect';
 import { parseIdParam } from '@/utils/parseIdParam';
 import { getQueryClient } from '@/utils/queryClient';
 
@@ -37,6 +39,8 @@ async function GiveawayContent({ tournamentId }: { tournamentId: number }) {
 async function GiveawayPage({ params }: GiveawayPageProps) {
   const tournamentId = parseIdParam((await params).id);
   if (tournamentId === null) notFound();
+
+  if (await getIsGuest()) redirect(getLoginPath(ROUTES.TOURNAMENT_GIVEAWAY(tournamentId)));
 
   return <GiveawayContent tournamentId={tournamentId} />;
 }

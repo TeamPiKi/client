@@ -1,6 +1,9 @@
 'use client';
 
+import { ERROR_CODE, getErrorMessageByCode } from '@piki/core';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 import { Header, HeaderIcon } from '@/components/header';
 import { ROUTES } from '@/consts/route';
@@ -9,6 +12,7 @@ import { useBackWithFallback } from '@/hooks/useBackWithFallback';
 import { cn } from '@/utils/cn';
 
 import { useGetTournament } from '../../../_common/_hooks/useGetTournament';
+import { useGetMyGiveawayEntry } from '../../_common/_hooks/useGetMyGiveawayEntry';
 import type {
   GiveawayCaptureT,
   GiveawayStepT,
@@ -25,21 +29,37 @@ type GiveawayClientProps = {
 };
 
 function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
+  const router = useRouter();
   const backWithFallback = useBackWithFallback();
 
   const { tournamentData } = useGetTournament(tournamentId);
+  const { myGiveawayEntryData } = useGetMyGiveawayEntry();
 
   const [date] = useState(() => new Date());
   const [step, setStep] = useState<GiveawayStepT>(1);
   const [capture, setCapture] = useState<GiveawayCaptureT | null>(null);
   const [entry, setEntry] = useState<PostGiveawayEntryResponseT | null>(null);
 
+  const isBlocked =
+    !entry && !!myGiveawayEntryData && (myGiveawayEntryData.entered || myGiveawayEntryData.closed);
+
   useEffect(() => {
     if (!capture) return;
     return () => URL.revokeObjectURL(capture.previewUrl);
   }, [capture]);
 
+  useEffect(() => {
+    if (!isBlocked) return;
+    toast.info(
+      myGiveawayEntryData.entered
+        ? '이미 참여한 이벤트예요.'
+        : getErrorMessageByCode(ERROR_CODE.GIVEAWAY_CLOSED)
+    );
+    router.replace(ROUTES.TOURNAMENT_RESULT(tournamentId));
+  }, [isBlocked, myGiveawayEntryData, router, tournamentId]);
+
   if (tournamentData.status !== TOURNAMENT_STATUS.COMPLETED) return null;
+  if (!myGiveawayEntryData || isBlocked) return null;
 
   const handleBack = () => {
     if (!entry && step > 1) {
