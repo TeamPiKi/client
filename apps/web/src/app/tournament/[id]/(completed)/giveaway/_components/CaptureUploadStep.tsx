@@ -82,7 +82,7 @@ function CaptureUploadStep({ capture, onCaptureChange, onNext }: CaptureUploadSt
       />
 
       <BottomCta className="bg-bg-layer-default pb-8.5">
-        <Button variant="primary" size="lg" disabled={!capture} onClick={onNext}>
+        <Button variant="primary" size="lg" disabled={!capture || isPending} onClick={onNext}>
           다음
         </Button>
       </BottomCta>
