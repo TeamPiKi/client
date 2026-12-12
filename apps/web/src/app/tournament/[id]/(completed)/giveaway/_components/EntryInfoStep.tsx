@@ -99,6 +99,11 @@ function EntryInfoStep({ capture, onEntered }: EntryInfoStepProps) {
             setEmail(event.target.value);
             setEmailError(null);
           }}
+          onBlur={() => {
+            const trimmedEmail = email.trim();
+            if (trimmedEmail && !EMAIL_PATTERN.test(trimmedEmail))
+              setEmailError('이메일 형식을 확인해 주세요');
+          }}
           placeholder="이메일을 입력해주세요"
           autoCapitalize="none"
           autoComplete="email"
