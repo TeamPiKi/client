@@ -34,4 +34,8 @@ export const QUERY_ACTION_TOAST: Partial<Record<QueryActionValueT, QueryActionTo
     message: '아직 토너먼트를 시작할 수 없어요. 후보를 확인해 주세요.',
     variant: 'error',
   },
+  [QUERY_ACTION.VALUE.CHRISTMAS_EVENT_CLOSED]: {
+    message: '종료된 이벤트예요.',
+    variant: 'info',
+  },
 };

@@ -1,7 +1,11 @@
 import Image from 'next/image';
+import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 
 import { GiftIconFill } from '@/assets/icons/fill';
 import { Header, HeaderIcon } from '@/components/header';
+import { QUERY_ACTION } from '@/consts/queryAction';
+import { ROUTES } from '@/consts/route';
 import { getIsChristmasEventOpen } from '@/utils/getIsChristmasEventOpen';
 
 import giftReceiptImage from './_assets/gift-receipt.png';
@@ -11,8 +15,11 @@ import EventSchedule from './_components/EventSchedule';
 import EventSteps from './_components/EventSteps';
 import PlayTournamentCta from './_components/PlayTournamentCta';
 
-function ChristmasEventPage() {
-  const isClosed = !getIsChristmasEventOpen();
+async function ChristmasEventPage() {
+  await connection();
+  if (!getIsChristmasEventOpen()) {
+    redirect(`${ROUTES.HOME}?${QUERY_ACTION.KEY}=${QUERY_ACTION.VALUE.CHRISTMAS_EVENT_CLOSED}`);
+  }
 
   return (
     <main className="flex min-h-dvh flex-col bg-bg-layer-default pb-32">
@@ -64,7 +71,7 @@ function ChristmasEventPage() {
         <EventNotes />
       </div>
 
-      <PlayTournamentCta isClosed={isClosed} />
+      <PlayTournamentCta />
     </main>
   );
 }

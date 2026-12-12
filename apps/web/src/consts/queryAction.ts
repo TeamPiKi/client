@@ -4,6 +4,7 @@ export const QUERY_ACTION = {
   VALUE: {
     OPEN_GET_ITEM_DIALOG: 'get-item',
     OPEN_CREATE_TOURNAMENT_DIALOG: 'create-tournament',
+    CHRISTMAS_EVENT_CLOSED: 'christmas-event-closed',
     WELCOME_JOIN: 'welcome-join',
     SPLASH: 'splash',
     SESSION_EXPIRED: 'session-expired',
