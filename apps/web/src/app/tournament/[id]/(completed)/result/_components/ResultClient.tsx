@@ -98,7 +98,7 @@ function ResultClient({ tournamentId, isGuest = false, isApp = false }: ResultCl
           />
         </ReceiptDrawMachine>
 
-        <GiveawayBanner tournamentId={tournamentId} isGuest={isGuest} />
+        <GiveawayBanner tournamentId={tournamentId} isGuest={isGuest} isApp={isApp} />
 
         {isGuest && (
           <div className="mx-5 mt-[49px] [[data-giveaway-banner]+&]:mt-0">

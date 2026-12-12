@@ -13,16 +13,19 @@ import { ROUTES } from '@/consts/route';
 import { useGetMyGiveawayEntry } from '../../_common/_hooks/useGetMyGiveawayEntry';
 import bannerImage from '../_assets/giveaway-banner.png';
 import { LARGE_SNOW_FLAKES, SMALL_SNOW_FLAKES } from '../_consts/giveawaySnow';
+import AppContinueSheet from './AppContinueSheet';
 import './GiveawayBanner.css';
 
 type GiveawayBannerProps = {
   tournamentId: number;
   isGuest: boolean;
+  isApp: boolean;
 };
 
-function GiveawayBanner({ tournamentId, isGuest }: GiveawayBannerProps) {
+function GiveawayBanner({ tournamentId, isGuest, isApp }: GiveawayBannerProps) {
   const { myGiveawayEntryData } = useGetMyGiveawayEntry();
   const [isLoginSheetOpen, setIsLoginSheetOpen] = useState(false);
+  const [isAppSheetOpen, setIsAppSheetOpen] = useState(false);
 
   if (!myGiveawayEntryData || myGiveawayEntryData.closed) return null;
 
@@ -94,7 +97,20 @@ function GiveawayBanner({ tournamentId, isGuest }: GiveawayBannerProps) {
         </button>
       )}
 
-      {!isEntered && isGuest && (
+      {!isEntered && !isApp && (
+        <>
+          <button type="button" onClick={() => setIsAppSheetOpen(true)} className={bannerClassName}>
+            {bannerContent}
+          </button>
+          <AppContinueSheet
+            open={isAppSheetOpen}
+            onOpenChange={setIsAppSheetOpen}
+            target={ROUTES.TOURNAMENT_GIVEAWAY(tournamentId)}
+          />
+        </>
+      )}
+
+      {!isEntered && isApp && isGuest && (
         <>
           <button
             type="button"
@@ -113,7 +129,7 @@ function GiveawayBanner({ tournamentId, isGuest }: GiveawayBannerProps) {
         </>
       )}
 
-      {!isEntered && !isGuest && (
+      {!isEntered && isApp && !isGuest && (
         <Link href={ROUTES.TOURNAMENT_GIVEAWAY(tournamentId)} className={bannerClassName}>
           {bannerContent}
         </Link>
