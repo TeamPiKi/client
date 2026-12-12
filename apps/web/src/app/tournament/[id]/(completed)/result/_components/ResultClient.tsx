@@ -22,6 +22,7 @@ import { getLoginPath } from '@/utils/loginRedirect';
 import GuestSignupBanner from '../../../../_common/_components/GuestSignupBanner';
 import { useGetTournament } from '../../../_common/_hooks/useGetTournament';
 import ReceiptPaper from '../../_common/_components/ReceiptPaper';
+import GiveawayBanner from './GiveawayBanner';
 import ReceiptDrawMachine from './ReceiptDrawMachine';
 import GroupResultEntryCard from './group-result-entry-card/GroupResultEntryCard';
 import PlateShareDialog from './plate-share-dialog/PlateShareDialog';
@@ -96,6 +97,8 @@ function ResultClient({ tournamentId, isGuest = false, isApp = false }: ResultCl
             date={date}
           />
         </ReceiptDrawMachine>
+
+        <GiveawayBanner tournamentId={tournamentId} isGuest={isGuest} />
 
         {isGuest && (
           <div className="mx-5 mt-[49px]">
