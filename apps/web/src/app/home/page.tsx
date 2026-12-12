@@ -28,7 +28,7 @@ async function HomePage() {
           {isChristmasEventOpen && <ChristmasEventBanner />}
           <section className="grid grid-cols-2 gap-3">
             <AddWishHomeDialog />
-            <CreateTournamentDialog />
+            <CreateTournamentDialog isTooltipHidden={isChristmasEventOpen} />
             <InviteTournamentDialog />
           </section>
         </div>
