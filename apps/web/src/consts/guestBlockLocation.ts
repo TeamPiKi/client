@@ -23,6 +23,8 @@ export const GUEST_BLOCK_LOCATION = {
   EXPLORE_WISH_SAVE: 'explore_wish_save',
   /** 탐색 위시 카드 하트 */
   EXPLORE_CARD_SAVE: 'explore_card_save',
+  /** 결과 화면 이벤트 응모 배너 */
+  GIVEAWAY_BANNER: 'giveaway_banner',
 } as const;
 
 export type GuestBlockLocationT =

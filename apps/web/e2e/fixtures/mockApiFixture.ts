@@ -71,6 +71,19 @@ export const test = base.extend<{ api: ApiMockT }>({
       },
     });
 
+    /** 결과 화면 이벤트 배너가 호출 — 배너가 다른 단언을 가리지 않도록 마감 상태 기본 제공 */
+    // TODO: 이벤트 종료 후 배너와 함께 제거
+    entries.push({
+      method: 'GET',
+      path: ENDPOINTS.GIVEAWAY_ENTRIES_ME,
+      status: 200,
+      body: createApiSuccess({
+        entered: false,
+        closed: true,
+        closesAt: '2026-12-25T00:00:00+09:00',
+      }),
+    });
+
     /** 알림 SSE 는 응답하지 않고 열어 둔다 — 빈 스트림으로 끝내면 훅이 onclose 에서 1초마다 재연결하며 쿼리를 invalidate 한다 */
     const holdSseOpen = (_route: Route) => {};
 

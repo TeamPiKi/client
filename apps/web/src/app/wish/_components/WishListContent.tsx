@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { toast } from 'sonner';
 
 import { foldersQueryOptions } from '@/apis/getFolders';
@@ -17,7 +17,6 @@ import Skeleton from '@/components/skeleton';
 import { ROUTES } from '@/consts/route';
 import { Z_INDEX } from '@/consts/zIndex';
 import { useGetMe } from '@/hooks/useGetMe';
-import { useGetWishesCount } from '@/hooks/useGetWishesCount';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import type { FolderT } from '@/types/folder';
 import { cn } from '@/utils/cn';
@@ -34,6 +33,8 @@ import { WISH_TAB, WISH_TABS, WISH_TAB_PANEL_ID, WISH_TAB_PATH } from '../_const
 import { useShareIntentWish } from '../_hooks/useShareIntentWish';
 import type { WishTabT } from '../_types/wishTab';
 import { parseWishTabParam } from '../_utils/wishSearchParams';
+import AllWishTabContent from './AllWishTabContent';
+import FolderTabContent from './FolderTabContent';
 import WishSearch from './WishSearch';
 import WishTabContent from './WishTabContent';
 import WishTabSummary from './WishTabSummary';
@@ -41,17 +42,10 @@ import WishTabSummary from './WishTabSummary';
 function WishListContent() {
   const searchParams = useSearchParams();
   const activeTab = parseWishTabParam(searchParams.get('tab'));
-  const isFolderTab = activeTab === WISH_TAB.FOLDER;
-  const { userData } = useGetMe();
 
-  const handleTabChange = (tab: WishTabT) => {
-    if (tab !== activeTab) replaceUrlKeepingState(WISH_TAB_PATH[tab]);
-  };
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useShareIntentWish();
-
-  const { wishesCountData } = useGetWishesCount();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const {
     mode,
     selectedWishIds,
@@ -60,7 +54,6 @@ function WishListContent() {
     handleEnterEditMode,
     handleExitEditMode,
   } = useWishEditMode();
-
   const { postFolderWishesMutation } = usePostFolderWishes({
     onSuccess: folder => {
       handleClearSelection();
@@ -68,6 +61,10 @@ function WishListContent() {
     },
   });
   const { deleteWishesMutation } = useDeleteWishes({ onSuccess: handleClearSelection });
+
+  const handleTabChange = (tab: WishTabT) => {
+    if (tab !== activeTab) replaceUrlKeepingState(WISH_TAB_PATH[tab]);
+  };
 
   /** 전체 위시에서는 기존 소속 폴더를 유지한 채 대상 폴더에 추가 */
   const handleMove = (folder: FolderT) =>
@@ -78,7 +75,7 @@ function WishListContent() {
   const queryClient = useQueryClient();
   const pullToRefresh = usePullToRefresh(
     () =>
-      isFolderTab
+      activeTab === WISH_TAB.FOLDER
         ? queryClient.refetchQueries(
             { queryKey: foldersQueryOptions.queryKey },
             { throwOnError: true }
@@ -98,7 +95,7 @@ function WishListContent() {
       <div
         className={cn(
           'sticky top-0 flex flex-col gap-6 bg-bg-layer-default px-5 pt-padding-top',
-          !isFolderTab && 'pb-6'
+          activeTab !== WISH_TAB.FOLDER && 'pb-6'
         )}
         style={{ zIndex: Z_INDEX.STICKY_HEADER }}
       >
@@ -109,23 +106,15 @@ function WishListContent() {
             <CollapsibleTitle
               title="내 위시리스트"
               right={
-                userData.identityType === 'MEMBER' && (
-                  <Link
-                    href={ROUTES.PROFILE(userData.id)}
-                    aria-label="내 프로필"
-                    className="flex size-[30px] shrink-0 items-center justify-center"
-                  >
-                    <span className="relative size-6 overflow-hidden rounded-full">
-                      <BaseImage
-                        src={userData.profileImage}
-                        alt=""
-                        sizes="24px"
-                        className="object-cover"
-                        loadingFallback={<Skeleton shape="circle" className="absolute inset-0" />}
-                      />
+                <Suspense
+                  fallback={
+                    <span className="flex size-[30px] shrink-0 items-center justify-center">
+                      <Skeleton shape="circle" className="size-6" />
                     </span>
-                  </Link>
-                )
+                  }
+                >
+                  <MyProfileLink />
+                </Suspense>
               }
             />
             <div>
@@ -140,18 +129,26 @@ function WishListContent() {
             </div>
           </>
         )}
-        <WishTabSummary
-          wishCount={wishesCountData}
-          mode={mode}
-          onEdit={handleEnterEditMode}
-          onSearch={() => setIsSearchOpen(true)}
-        />
+        <Suspense fallback={<Skeleton className="h-5 w-16" />}>
+          <WishTabSummary
+            mode={mode}
+            onEdit={handleEnterEditMode}
+            onSearch={() => setIsSearchOpen(true)}
+          />
+        </Suspense>
       </div>
-      <WishTabContent
-        allWishTabContentProps={{
-          ...(mode === WISH_MODE.EDIT && { selectedWishIds, onToggleSelect: handleToggleSelect }),
-        }}
-      />
+
+      <WishTabContent>
+        {activeTab === WISH_TAB.FOLDER ? (
+          <FolderTabContent />
+        ) : (
+          <AllWishTabContent
+            isEditMode={mode === WISH_MODE.EDIT}
+            selectedWishIds={selectedWishIds}
+            onToggleSelect={handleToggleSelect}
+          />
+        )}
+      </WishTabContent>
 
       {mode === WISH_MODE.EDIT && (
         <WishEditActionBar
@@ -167,6 +164,30 @@ function WishListContent() {
 
       {isSearchOpen && <WishSearch onClose={() => setIsSearchOpen(false)} />}
     </>
+  );
+}
+
+function MyProfileLink() {
+  const { userData } = useGetMe();
+
+  if (userData.identityType !== 'MEMBER') return null;
+
+  return (
+    <Link
+      href={ROUTES.PROFILE(userData.id)}
+      aria-label="내 프로필"
+      className="flex size-[30px] shrink-0 items-center justify-center"
+    >
+      <span className="relative size-6 overflow-hidden rounded-full">
+        <BaseImage
+          src={userData.profileImage}
+          alt=""
+          sizes="24px"
+          className="object-cover"
+          loadingFallback={<Skeleton shape="circle" className="absolute inset-0" />}
+        />
+      </span>
+    </Link>
   );
 }
 

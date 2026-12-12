@@ -19,6 +19,8 @@ export const buildInstagramExtBrowserUrl = (url: string) =>
 export const buildKakaoExternalUrl = (url: string) =>
   `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
 
+export const buildAppSchemeUrl = (target: string) => `piki:///?web=${encodeURIComponent(target)}`;
+
 export const buildOpenAppPath = (target: string) => {
   if (target === DEFAULT_LANDING_TARGET) return ROUTES.OPEN_APP;
   return `${ROUTES.OPEN_APP}?to=${encodeURIComponent(target)}`;

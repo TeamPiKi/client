@@ -10,14 +10,21 @@ import { useScrollRestoration } from '@/hooks/useScrollRestoration';
 import { SCROLL_NAMESPACE } from '@/utils/scrollRestoration';
 
 import { WISH_TAB } from '../_consts/wishTab';
-import type { AllWishTabContentProps } from '../_types/wishTab';
 import WishAddCard from './WishAddCard';
 
 const SCROLL_RESTORATION = { namespace: SCROLL_NAMESPACE.WISHLIST, scope: WISH_TAB.ALL };
 
-function AllWishTabContent(props: AllWishTabContentProps) {
-  const isEditMode = Boolean(props.selectedWishIds);
+type AllWishTabContentProps = {
+  isEditMode: boolean;
+  selectedWishIds: Set<number>;
+  onToggleSelect: (wishId: number) => void;
+};
 
+function AllWishTabContent({
+  isEditMode,
+  selectedWishIds,
+  onToggleSelect,
+}: AllWishTabContentProps) {
   const {
     wishesData,
     fetchNextPage,
@@ -40,7 +47,7 @@ function AllWishTabContent(props: AllWishTabContentProps) {
   return (
     <>
       <WishGrid
-        {...props}
+        {...(isEditMode && { selectedWishIds, onToggleSelect })}
         wishes={wishesData}
         leadingItem={!isEditMode && <WishAddCard />}
         scrollRestoration={SCROLL_RESTORATION}

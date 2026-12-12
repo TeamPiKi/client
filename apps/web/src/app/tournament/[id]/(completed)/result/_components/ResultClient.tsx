@@ -19,10 +19,11 @@ import { Z_INDEX } from '@/consts/zIndex';
 import { logAnalyticsEvent } from '@/utils/analytics';
 import { getLoginPath } from '@/utils/loginRedirect';
 
-import GuestSignupBanner from '../../../_common/_components/GuestSignupBanner';
-import { useGetTournament } from '../../_common/_hooks/useGetTournament';
+import GuestSignupBanner from '../../../../_common/_components/GuestSignupBanner';
+import { useGetTournament } from '../../../_common/_hooks/useGetTournament';
+import ReceiptPaper from '../../_common/_components/ReceiptPaper';
+import GiveawayBanner from './GiveawayBanner';
 import ReceiptDrawMachine from './ReceiptDrawMachine';
-import ReceiptPaper from './ReceiptPaper';
 import GroupResultEntryCard from './group-result-entry-card/GroupResultEntryCard';
 import PlateShareDialog from './plate-share-dialog/PlateShareDialog';
 import ReceiptShareDialog from './receipt-share-dialog/ReceiptShareDialog';
@@ -97,8 +98,10 @@ function ResultClient({ tournamentId, isGuest = false, isApp = false }: ResultCl
           />
         </ReceiptDrawMachine>
 
+        <GiveawayBanner tournamentId={tournamentId} isGuest={isGuest} isApp={isApp} />
+
         {isGuest && (
-          <div className="mx-5 mt-[49px]">
+          <div className="mx-5 mt-[49px] [[data-giveaway-banner]+&]:mt-0">
             <GuestSignupBanner
               loginHref={getLoginPath(ROUTES.HOME)}
               location={LOGIN_SOURCE.RESULT}
@@ -125,7 +128,7 @@ function ResultClient({ tournamentId, isGuest = false, isApp = false }: ResultCl
             onClick={handleReceiptSaveClick}
             className="flex-1 border-gray-75 bg-gray-75 text-text-neutral-secondary"
           >
-            영수증 저장
+            영수증 공유
           </Button>
           {canSharePlayLink && (
             <Button

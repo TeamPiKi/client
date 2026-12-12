@@ -24,7 +24,7 @@ test('결과 페이지에 영수증과 순위, 공유 버튼이 렌더링된다'
     await expect(page.getByText(rankedItem.name).last()).toBeVisible();
   }
 
-  await expect(page.getByRole('button', { name: '영수증 저장' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '영수증 공유' })).toBeVisible();
   /** isOwner — 플레이 링크 공유 버튼 노출 */
   await expect(page.getByRole('button', { name: '토너먼트 공유' })).toBeVisible();
 
@@ -59,7 +59,7 @@ test('웹 브라우저에서는 공유 시트에 스토리 공유 버튼이 없�
   api.get(ENDPOINTS.TOURNAMENT(3), MOCK_TOURNAMENT_COMPLETED);
 
   await page.goto('/tournament/3/result');
-  await page.getByRole('button', { name: '영수증 저장' }).click();
+  await page.getByRole('button', { name: '영수증 공유' }).click();
 
   await expect(page.getByRole('button', { name: '공유하기', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '스토리로 바로 공유하기' })).toBeHidden();
@@ -102,7 +102,7 @@ test.describe('앱(웹뷰) 환경', () => {
     });
 
     await page.goto('/tournament/3/result');
-    await page.getByRole('button', { name: '영수증 저장' }).click();
+    await page.getByRole('button', { name: '영수증 공유' }).click();
 
     const storyButton = page.getByRole('button', { name: '스토리로 바로 공유하기' });
     await expect(storyButton).toBeEnabled();
@@ -114,16 +114,16 @@ test.describe('앱(웹뷰) 환경', () => {
   });
 });
 
-test('게스트가 영수증 저장을 누르면 로그인 유도 화면이 뜬다', async ({ page, api }) => {
+test('게스트가 영수증 공유를 누르면 로그인 유도 화면이 뜬다', async ({ page, api }) => {
   api.get(ENDPOINTS.USER, MOCK_GUEST_ME);
   api.get(ENDPOINTS.TOURNAMENT(3), MOCK_TOURNAMENT_COMPLETED);
   await applyGuestToken(page);
 
   await page.goto('/tournament/3/result');
-  await page.getByRole('button', { name: '영수증 저장' }).click();
+  await page.getByRole('button', { name: '영수증 공유' }).click();
 
   await expect(
-    page.getByRole('heading', { name: '로그인하고 영수증을 저장해보세요' })
+    page.getByRole('heading', { name: '로그인하고 영수증을 공유해보세요' })
   ).toBeVisible();
 
   await expect(page.getByRole('dialog')).toHaveCount(0);

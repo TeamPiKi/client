@@ -1,0 +1,22 @@
+@keyframes giveaway-snowfall {
+  from {
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    transform: translate3d(var(--snow-drift), 90px, 0);
+  }
+}
+
+.giveaway-snow-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background-color: white;
+  animation: giveaway-snowfall linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giveaway-snow-flake {
+    animation: none;
+  }
+}

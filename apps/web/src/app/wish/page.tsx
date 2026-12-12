@@ -4,18 +4,15 @@ import { foldersQueryOptions } from '@/apis/getFolders';
 import { wishesInfiniteQueryOptions } from '@/apis/getWishes';
 import { wishesCountQueryOptions } from '@/apis/getWishesCount';
 import { getQueryClient } from '@/utils/queryClient';
-import { serverPrefetch } from '@/utils/serverPrefetch';
 
 import WishListContent from './_components/WishListContent';
 
-async function WishPage() {
+function WishPage() {
   const queryClient = getQueryClient();
 
-  await Promise.all([
-    serverPrefetch(() => queryClient.fetchQuery(foldersQueryOptions)),
-    serverPrefetch(() => queryClient.fetchInfiniteQuery(wishesInfiniteQueryOptions())),
-    serverPrefetch(() => queryClient.fetchQuery(wishesCountQueryOptions())),
-  ]);
+  queryClient.prefetchQuery(foldersQueryOptions);
+  queryClient.prefetchInfiniteQuery(wishesInfiniteQueryOptions());
+  queryClient.prefetchQuery(wishesCountQueryOptions());
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

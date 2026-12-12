@@ -8,6 +8,7 @@ const AUTHORIZED_ROUTE_PATTERNS = [
   /^\/tournament\/[^/]+\/loading$/,
   /^\/tournament\/[^/]+\/match$/,
   /^\/tournament\/[^/]+\/result(?:\/group)?$/,
+  /^\/tournament\/[^/]+\/giveaway$/,
 ] as const;
 
 const matchesPath = (pathname: string, basePath: string) =>

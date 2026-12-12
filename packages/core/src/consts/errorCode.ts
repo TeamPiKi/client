@@ -146,6 +146,15 @@ export const ERROR_MESSAGE_MAP = {
   /** NOTIFICATION */
   'NOTIFICATION-001': '알림을 불러오지 못했어요. 새로고침 해주세요.',
   'NOTIFICATION-002': '알림 연결이 끊겨 다시 연결했어요.',
+
+  /** GIVEAWAY */
+  'GIVEAWAY-001': '이벤트는 회원만 참여할 수 있어요.',
+  'GIVEAWAY-002': '이미 응모했어요.',
+  'GIVEAWAY-003': '응모가 마감됐어요.',
+  'GIVEAWAY-004': '인스타그램 아이디를 다시 확인해 주세요.',
+  'GIVEAWAY-005': '이메일 주소를 다시 확인해 주세요.',
+  'GIVEAWAY-006': '개인정보 수집·이용에 동의해야 참여할 수 있어요.',
+  'GIVEAWAY-007': '캡처 이미지는 10MB 까지 올릴 수 있어요.',
 } as const;
 
 /**
@@ -296,6 +305,15 @@ export const ERROR_CODE = {
   /** 알림 */
   NOTIFICATION_INVALID_CURSOR: 'NOTIFICATION-001',
   NOTIFICATION_CONNECTION_NOT_FOUND: 'NOTIFICATION-002',
+
+  /** 이벤트 응모 */
+  GIVEAWAY_GUEST_CANNOT_ENTER: 'GIVEAWAY-001',
+  GIVEAWAY_ALREADY_ENTERED: 'GIVEAWAY-002',
+  GIVEAWAY_CLOSED: 'GIVEAWAY-003',
+  GIVEAWAY_INVALID_INSTAGRAM_ID: 'GIVEAWAY-004',
+  GIVEAWAY_INVALID_EMAIL: 'GIVEAWAY-005',
+  GIVEAWAY_PRIVACY_CONSENT_REQUIRED: 'GIVEAWAY-006',
+  GIVEAWAY_CAPTURE_TOO_LARGE: 'GIVEAWAY-007',
 } as const satisfies Record<string, keyof typeof ERROR_MESSAGE_MAP>;
 
 /**
