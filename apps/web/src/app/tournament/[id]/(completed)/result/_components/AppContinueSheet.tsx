@@ -1,6 +1,7 @@
 'use client';
 
 import { APP_STORE_URL } from '@piki/core';
+import { useEffect, useRef } from 'react';
 
 import Button from '@/components/button';
 import Basket from '@/components/common/basket';
@@ -17,6 +18,10 @@ type AppContinueSheetProps = {
 };
 
 function AppContinueSheet({ open, onOpenChange, target }: AppContinueSheetProps) {
+  const cancelStoreFallbackRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => cancelStoreFallbackRef.current?.(), [open]);
+
   const handleContinueClick = () => {
     const { platform } = getLandingEnv(navigator.userAgent);
 
@@ -34,10 +39,25 @@ function AppContinueSheet({ open, onOpenChange, target }: AppContinueSheetProps)
       return;
     }
 
-    window.location.href = buildAppSchemeUrl(target);
-    setTimeout(() => {
-      if (document.visibilityState === 'visible') window.location.href = APP_STORE_URL.IOS;
+    cancelStoreFallbackRef.current?.();
+
+    const timer = setTimeout(() => {
+      cancelStoreFallback();
+      window.location.href = APP_STORE_URL.IOS;
     }, STORE_FALLBACK_DELAY_MS);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') cancelStoreFallback();
+    };
+    const cancelStoreFallback = () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      cancelStoreFallbackRef.current = null;
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    cancelStoreFallbackRef.current = cancelStoreFallback;
+
+    window.location.href = buildAppSchemeUrl(target);
   };
 
   return (
