@@ -21,6 +21,7 @@ import type {
 import CaptureUploadStep from './CaptureUploadStep';
 import EntryComplete from './EntryComplete';
 import EntryInfoStep from './EntryInfoStep';
+import LeaveConfirmDialog from './LeaveConfirmDialog';
 import StoryShareStep from './StoryShareStep';
 
 type GiveawayClientProps = {
@@ -39,6 +40,7 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
   const [step, setStep] = useState<GiveawayStepT>(1);
   const [capture, setCapture] = useState<GiveawayCaptureT | null>(null);
   const [entry, setEntry] = useState<PostGiveawayEntryResponseT | null>(null);
+  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
 
   const isBlocked =
     !entry && !!myGiveawayEntryData && (myGiveawayEntryData.entered || myGiveawayEntryData.closed);
@@ -62,11 +64,15 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
   if (!myGiveawayEntryData || isBlocked) return null;
 
   const handleBack = () => {
-    if (!entry && step > 1) {
+    if (entry) {
+      backWithFallback(ROUTES.TOURNAMENT_RESULT(tournamentId));
+      return;
+    }
+    if (step > 1) {
       setStep(prev => (prev - 1) as GiveawayStepT);
       return;
     }
-    backWithFallback(ROUTES.TOURNAMENT_RESULT(tournamentId));
+    setIsLeaveDialogOpen(true);
   };
 
   return (
@@ -109,6 +115,12 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
           {step === 3 && capture && <EntryInfoStep capture={capture} onEntered={setEntry} />}
         </div>
       )}
+
+      <LeaveConfirmDialog
+        open={isLeaveDialogOpen}
+        onOpenChange={setIsLeaveDialogOpen}
+        onLeave={() => backWithFallback(ROUTES.TOURNAMENT_RESULT(tournamentId))}
+      />
     </main>
   );
 }
