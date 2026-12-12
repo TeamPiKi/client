@@ -55,13 +55,14 @@ function EntryInfoStep({ capture, onEntered }: EntryInfoStepProps) {
   return (
     <>
       <div className="flex flex-col gap-2 pt-4 pb-2">
+        <p className="body-1-semibold text-text-accent">3/3</p>
         <h2 className="title-1 text-text-neutral-primary">
-          당첨 소식을 받을
+          당첨 소식을 전해드릴
           <br />
-          정보를 알려주세요
+          정보를 알려주세요.
         </h2>
         <p className="body-1-medium text-text-neutral-secondary">
-          당첨 확인과 경품 안내에만 사용해요
+          입력한 정보는 당첨자 확인 및 경품 안내에만 사용돼요.
         </p>
       </div>
 

@@ -17,7 +17,6 @@ import type {
 import CaptureUploadStep from './CaptureUploadStep';
 import EntryComplete from './EntryComplete';
 import EntryInfoStep from './EntryInfoStep';
-import GiveawayStepper from './GiveawayStepper';
 import StoryShareStep from './StoryShareStep';
 
 type GiveawayClientProps = {
@@ -67,9 +66,7 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
       {entry ? (
         <EntryComplete entry={entry} />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 py-6">
-          <GiveawayStepper currentStep={step} />
-
+        <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 pt-3 pb-6">
           {step === 1 && (
             <StoryShareStep
               tournamentId={tournamentId}

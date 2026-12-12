@@ -54,13 +54,14 @@ function StoryShareStep({
       />
 
       <div className="flex flex-col gap-2 pt-4 pb-2">
+        <p className="body-1-semibold text-text-accent">1/3</p>
         <h2 className="title-1 text-text-neutral-primary">
-          영수증을
+          영수증을 스토리에
           <br />
-          스토리에 공유해 주세요
+          공유해 주세요
         </h2>
         <p className="body-1-medium text-text-neutral-secondary">
-          스토리에 @piki.kr 태그를 꼭 달아야 응모돼요
+          @piki.kr을 태그하면 이벤트에 참여할 수 있어요.
         </p>
       </div>
 
