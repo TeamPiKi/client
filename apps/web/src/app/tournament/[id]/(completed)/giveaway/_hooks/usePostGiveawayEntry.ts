@@ -1,8 +1,9 @@
 import { ERROR_CODE } from '@piki/core';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { putImageToS3 } from '@/apis/putImageToS3';
+import { QUERY_KEYS } from '@/consts/queryKeys';
 import { getApiErrorCode, isGlobalNetError } from '@/utils/apiError';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
 
@@ -21,6 +22,8 @@ export const usePostGiveawayEntry = ({
   onInstagramIdError,
   onEmailError,
 }: UsePostGiveawayEntryOptionsT = {}) => {
+  const queryClient = useQueryClient();
+
   const { mutate: postGiveawayEntryMutation, isPending: isPostGiveawayEntryPending } = useMutation({
     mutationFn: async ({
       capture,
@@ -34,7 +37,10 @@ export const usePostGiveawayEntry = ({
 
       return postGiveawayEntry({ ...body, captureImageKey: upload.imageKey });
     },
-    onSuccess: entry => onSuccess?.(entry),
+    onSuccess: entry => {
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GIVEAWAY.MY_ENTRY });
+      onSuccess?.(entry);
+    },
     onError: error => {
       if (isGlobalNetError(error)) return;
 

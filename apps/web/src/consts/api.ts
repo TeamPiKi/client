@@ -80,4 +80,5 @@ export const ENDPOINTS = {
   /** 이벤트 응모 */
   GIVEAWAY_ENTRIES: '/api/v1/giveaways/entries',
   GIVEAWAY_CAPTURE_UPLOAD: '/api/v1/giveaways/entries/capture-upload',
+  GIVEAWAY_ENTRIES_ME: '/api/v1/giveaways/entries/me',
 } as const;
