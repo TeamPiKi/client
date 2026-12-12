@@ -34,7 +34,7 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
   const backWithFallback = useBackWithFallback();
 
   const { tournamentData } = useGetTournament(tournamentId);
-  const { myGiveawayEntryData } = useGetMyGiveawayEntry();
+  const { myGiveawayEntryData, isMyGiveawayEntryError } = useGetMyGiveawayEntry();
 
   const [date] = useState(() => new Date());
   const [step, setStep] = useState<GiveawayStepT>(1);
@@ -61,7 +61,7 @@ function GiveawayClient({ tournamentId, isApp }: GiveawayClientProps) {
   }, [isBlocked, myGiveawayEntryData, router, tournamentId]);
 
   if (tournamentData.status !== TOURNAMENT_STATUS.COMPLETED) return null;
-  if (!myGiveawayEntryData || isBlocked) return null;
+  if ((!myGiveawayEntryData && !isMyGiveawayEntryError) || isBlocked) return null;
 
   const handleBack = () => {
     if (entry) {
