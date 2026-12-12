@@ -5,6 +5,9 @@ import { Header, HeaderIcon } from '@/components/header';
 
 import giftReceiptImage from './_assets/gift-receipt.png';
 import heroImage from './_assets/hero.png';
+import EventNotes from './_components/EventNotes';
+import EventSchedule from './_components/EventSchedule';
+import EventSteps from './_components/EventSteps';
 
 function ChristmasEventPage() {
   return (
@@ -50,6 +53,12 @@ function ChristmasEventPage() {
           </p>
         </div>
       </section>
+
+      <div className="flex flex-col gap-13 px-5">
+        <EventSteps />
+        <EventSchedule />
+        <EventNotes />
+      </div>
     </main>
   );
 }
