@@ -56,6 +56,7 @@ const makeQueryClient = () => {
         // 진행 중인 promise 가 스트리밍으로 클라이언트에 전달된다 (페이지 전환 블로킹 제거의 전제)
         shouldDehydrateQuery: query =>
           defaultShouldDehydrateQuery(query) || query.state.status === 'pending',
+        shouldRedactErrors: () => false,
       },
     },
   });
