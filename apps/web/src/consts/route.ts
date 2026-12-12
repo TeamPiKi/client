@@ -26,6 +26,7 @@ export const ROUTES = {
   EXPLORE_WISH: (wishId: number) => `/explore/wish/${wishId}`,
   EXPLORE_FOLDER: (userId: string, folderId: number) => `/explore/folder/${userId}/${folderId}`,
   PROFILE: (userId: string) => `/profile/${userId}`,
+  CHRISTMAS_EVENT: '/event/christmas',
 
   /** 3. Member Only */
   WISHLIST: '/wish',

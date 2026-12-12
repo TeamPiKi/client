@@ -18,10 +18,12 @@ import { TOOLTIP_VARIANT_KEY } from '@/consts/abTest';
 import { ANALYTICS_EVENT } from '@/consts/analytics';
 import { GUEST_BLOCK_LOCATION } from '@/consts/guestBlockLocation';
 import { ONBOARDING_KEY } from '@/consts/onboarding';
+import { QUERY_ACTION } from '@/consts/queryAction';
 import { ROUTES } from '@/consts/route';
 import { Z_INDEX } from '@/consts/zIndex';
 import { useGetMe } from '@/hooks/useGetMe';
 import { usePostCreateTournament } from '@/hooks/usePostCreateTournament';
+import { useQueryAction } from '@/hooks/useQueryAction';
 import {
   getAbVariantServerSnapshot,
   getOrAssignAbVariant,
@@ -40,11 +42,21 @@ const getTooltipVariant = () => getOrAssignAbVariant(TOOLTIP_VARIANT_KEY);
 const createButtonClassName =
   'flex h-[104px] w-full cursor-pointer flex-col rounded-2xl bg-gray-900 p-4';
 
-function CreateTournamentDialog() {
-  const { userData } = useGetMe();
+type CreateTournamentDialogProps = {
+  isTooltipHidden: boolean;
+};
 
-  const [isLoginRequiredOpen, setIsLoginRequiredOpen] = useState(false);
-  const [open, setOpen] = useState(false);
+function CreateTournamentDialog({ isTooltipHidden }: CreateTournamentDialogProps) {
+  const { userData } = useGetMe();
+  const { isActive: isCreateQueryActive } = useQueryAction({
+    action: QUERY_ACTION.VALUE.OPEN_CREATE_TOURNAMENT_DIALOG,
+  });
+  const isMember = userData.identityType === 'MEMBER';
+
+  const [isLoginRequiredOpen, setIsLoginRequiredOpen] = useState(
+    () => isCreateQueryActive && !isMember
+  );
+  const [open, setOpen] = useState(() => isCreateQueryActive && isMember);
   const [name, setName] = useState('');
   const { postCreateTournamentMutation, isPostCreateTournamentPending } = usePostCreateTournament();
 
@@ -61,14 +73,14 @@ function CreateTournamentDialog() {
 
   /** 홈 진입 1회만 — 클릭률의 분모가 되므로 중복 집계되면 안 된다 */
   const hasLoggedViewRef = useRef(false);
-  const tooltipStateRef = useRef<'shown' | 'dismissed'>('shown');
+  const tooltipStateRef = useRef<'shown' | 'dismissed' | 'hidden'>('shown');
 
   useEffect(() => {
     if (!variant || hasLoggedViewRef.current) return;
     hasLoggedViewRef.current = true;
-    tooltipStateRef.current = hasSeenOnboarding(ONBOARDING_KEY.HOME_TOOLTIP)
-      ? 'dismissed'
-      : 'shown';
+    if (isTooltipHidden) tooltipStateRef.current = 'hidden';
+    else if (hasSeenOnboarding(ONBOARDING_KEY.HOME_TOOLTIP)) tooltipStateRef.current = 'dismissed';
+    else tooltipStateRef.current = 'shown';
 
     setAnalyticsUserProperties({ tooltip_variant: variant });
     logAnalyticsEvent(ANALYTICS_EVENT.HOME_VIEW, {
@@ -76,7 +88,7 @@ function CreateTournamentDialog() {
       tooltip_state: tooltipStateRef.current,
       identity_type: userData.identityType,
     });
-  }, [variant, userData.identityType]);
+  }, [variant, userData.identityType, isTooltipHidden]);
 
   const handleTriggerClick = () => {
     logAnalyticsEvent(ANALYTICS_EVENT.NEW_TOURNAMENT_CLICK, {
@@ -109,7 +121,7 @@ function CreateTournamentDialog() {
     return (
       <>
         <div className="relative">
-          {variant && <TooltipAb variant={variant} />}
+          {variant && !isTooltipHidden && <TooltipAb variant={variant} />}
           <button
             type="button"
             aria-label="새 토너먼트 만들기"
@@ -136,7 +148,7 @@ function CreateTournamentDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="relative">
-        {variant && <TooltipAb variant={variant} />}
+        {variant && !isTooltipHidden && <TooltipAb variant={variant} />}
         <DialogTrigger asChild>
           <button
             type="button"

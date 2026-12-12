@@ -1,0 +1,46 @@
+@keyframes christmas-banner-snow-fall {
+  from {
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    transform: translate3d(var(--snow-drift), var(--snow-fall-distance), 0);
+  }
+}
+
+@keyframes christmas-banner-hat-swing {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  31.25% {
+    transform: rotate(-5deg);
+    animation-timing-function: ease-in-out;
+  }
+  93.75% {
+    transform: rotate(5deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.christmas-banner-snow-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background-color: white;
+  animation: christmas-banner-snow-fall linear infinite;
+}
+
+.christmas-banner-hat {
+  transform-origin: 50% 87%;
+  animation: christmas-banner-hat-swing 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-banner-snow-flake,
+  .christmas-banner-hat {
+    animation: none;
+  }
+}

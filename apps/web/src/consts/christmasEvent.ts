@@ -1,0 +1,1 @@
+export const CHRISTMAS_EVENT_END_AT = new Date('2026-12-25T00:00:00+09:00');
