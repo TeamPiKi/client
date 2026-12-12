@@ -12,6 +12,8 @@ import { logAnalyticsEvent } from '@/utils/analytics';
 import { getLoginPath } from '@/utils/loginRedirect';
 import { setLoginSource } from '@/utils/loginSource';
 
+import type { GuestLoginSheetCopyT } from './guestLoginSheet.const';
+
 type GuestLoginSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -19,10 +21,17 @@ type GuestLoginSheetProps = {
   redirectPath: string;
   /** 차단 지점 식별자 — 노출·클릭 이벤트의 location */
   location: GuestBlockLocationT;
+  copy: GuestLoginSheetCopyT;
 };
 
-/** 게스트가 담기를 누르면 로그인을 유도하는 시트 */
-function GuestLoginSheet({ open, onOpenChange, redirectPath, location }: GuestLoginSheetProps) {
+/** 게스트가 잠긴 동작을 누르면 로그인을 유도하는 시트 */
+function GuestLoginSheet({
+  open,
+  onOpenChange,
+  redirectPath,
+  location,
+  copy,
+}: GuestLoginSheetProps) {
   const router = useRouter();
 
   useEffect(() => {
@@ -43,15 +52,15 @@ function GuestLoginSheet({ open, onOpenChange, redirectPath, location }: GuestLo
           <Basket type="heart" className="size-15" />
           <div className="flex flex-col items-center gap-1 text-center">
             <DrawerTitle className="body-1-semibold text-text-neutral-primary">
-              로그인하고 내 위시로 담아보세요
+              {copy.title}
             </DrawerTitle>
             <DrawerDescription className="caption-1-regular text-text-neutral-secondary">
-              위시를 담고, 친구를 추가할 수 있어요
+              {copy.description}
             </DrawerDescription>
           </div>
         </div>
         <Button size="lg" onClick={handleLoginClick}>
-          로그인하러 가기
+          {copy.ctaLabel}
         </Button>
       </DrawerContent>
     </Drawer>
