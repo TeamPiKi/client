@@ -3,6 +3,7 @@ export const QUERY_ACTION = {
   KEY: 'action',
   VALUE: {
     OPEN_GET_ITEM_DIALOG: 'get-item',
+    OPEN_CREATE_TOURNAMENT_DIALOG: 'create-tournament',
     WELCOME_JOIN: 'welcome-join',
     SPLASH: 'splash',
     SESSION_EXPIRED: 'session-expired',

@@ -18,10 +18,12 @@ import { TOOLTIP_VARIANT_KEY } from '@/consts/abTest';
 import { ANALYTICS_EVENT } from '@/consts/analytics';
 import { GUEST_BLOCK_LOCATION } from '@/consts/guestBlockLocation';
 import { ONBOARDING_KEY } from '@/consts/onboarding';
+import { QUERY_ACTION } from '@/consts/queryAction';
 import { ROUTES } from '@/consts/route';
 import { Z_INDEX } from '@/consts/zIndex';
 import { useGetMe } from '@/hooks/useGetMe';
 import { usePostCreateTournament } from '@/hooks/usePostCreateTournament';
+import { useQueryAction } from '@/hooks/useQueryAction';
 import {
   getAbVariantServerSnapshot,
   getOrAssignAbVariant,
@@ -42,9 +44,15 @@ const createButtonClassName =
 
 function CreateTournamentDialog() {
   const { userData } = useGetMe();
+  const { isActive: isCreateQueryActive } = useQueryAction({
+    action: QUERY_ACTION.VALUE.OPEN_CREATE_TOURNAMENT_DIALOG,
+  });
+  const isMember = userData.identityType === 'MEMBER';
 
-  const [isLoginRequiredOpen, setIsLoginRequiredOpen] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [isLoginRequiredOpen, setIsLoginRequiredOpen] = useState(
+    () => isCreateQueryActive && !isMember
+  );
+  const [open, setOpen] = useState(() => isCreateQueryActive && isMember);
   const [name, setName] = useState('');
   const { postCreateTournamentMutation, isPostCreateTournamentPending } = usePostCreateTournament();
 

@@ -2,7 +2,6 @@ import Image from 'next/image';
 
 import { GiftIconFill } from '@/assets/icons/fill';
 import { Header, HeaderIcon } from '@/components/header';
-import { getIsGuest } from '@/utils/auth';
 import { getIsChristmasEventOpen } from '@/utils/getIsChristmasEventOpen';
 
 import giftReceiptImage from './_assets/gift-receipt.png';
@@ -12,8 +11,7 @@ import EventSchedule from './_components/EventSchedule';
 import EventSteps from './_components/EventSteps';
 import PlayTournamentCta from './_components/PlayTournamentCta';
 
-async function ChristmasEventPage() {
-  const isGuest = await getIsGuest();
+function ChristmasEventPage() {
   const isClosed = !getIsChristmasEventOpen();
 
   return (
@@ -66,7 +64,7 @@ async function ChristmasEventPage() {
         <EventNotes />
       </div>
 
-      <PlayTournamentCta isGuest={isGuest} isClosed={isClosed} />
+      <PlayTournamentCta isClosed={isClosed} />
     </main>
   );
 }
