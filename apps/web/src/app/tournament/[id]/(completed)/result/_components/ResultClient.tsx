@@ -101,7 +101,7 @@ function ResultClient({ tournamentId, isGuest = false, isApp = false }: ResultCl
         <GiveawayBanner tournamentId={tournamentId} isGuest={isGuest} />
 
         {isGuest && (
-          <div className="mx-5 mt-[49px]">
+          <div className="mx-5 mt-[49px] [[data-giveaway-banner]+&]:mt-0">
             <GuestSignupBanner
               loginHref={getLoginPath(ROUTES.HOME)}
               location={LOGIN_SOURCE.RESULT}

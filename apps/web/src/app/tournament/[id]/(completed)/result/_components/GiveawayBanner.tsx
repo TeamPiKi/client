@@ -83,7 +83,7 @@ function GiveawayBanner({ tournamentId, isGuest }: GiveawayBannerProps) {
   );
 
   return (
-    <div className="mx-5 mt-3">
+    <div data-giveaway-banner className="mx-5 mt-3">
       {isEntered && (
         <button
           type="button"
