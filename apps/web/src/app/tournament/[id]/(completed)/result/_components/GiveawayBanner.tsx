@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { type CSSProperties, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
+import ChristmasBannerSnow from '@/components/common/christmas-banner-snow';
 import GuestLoginSheet from '@/components/common/guest-login-sheet';
 import { GUEST_LOGIN_SHEET_COPY } from '@/components/common/guest-login-sheet/guestLoginSheet.const';
 import { GUEST_BLOCK_LOCATION } from '@/consts/guestBlockLocation';
@@ -12,7 +13,6 @@ import { ROUTES } from '@/consts/route';
 
 import { useGetMyGiveawayEntry } from '../../_common/_hooks/useGetMyGiveawayEntry';
 import bannerImage from '../_assets/giveaway-banner.png';
-import { LARGE_SNOW_FLAKES, SMALL_SNOW_FLAKES } from '../_consts/giveawaySnow';
 import AppContinueSheet from './AppContinueSheet';
 import './GiveawayBanner.css';
 
@@ -36,23 +36,12 @@ function GiveawayBanner({ tournamentId, isGuest, isApp }: GiveawayBannerProps) {
   const bannerContent = (
     <>
       <Image src={bannerImage} alt="" fill sizes="362px" className="object-cover object-right" />
-      <span aria-hidden className="absolute inset-0 opacity-90">
-        {SMALL_SNOW_FLAKES.map(({ left, size, duration, delay, drift }, index) => (
-          <span
-            key={index}
-            className="giveaway-snow-flake"
-            style={
-              {
-                left: `${left}%`,
-                width: size,
-                height: size,
-                animationDuration: `${duration}s`,
-                animationDelay: `${delay}s`,
-                '--snow-drift': `${drift}px`,
-              } as CSSProperties
-            }
-          />
-        ))}
+      <ChristmasBannerSnow fallDistance={90} />
+      <span
+        aria-hidden
+        className="giveaway-banner-foreground pointer-events-none absolute top-1/2 right-0 aspect-181/41 w-full min-w-90.5 -translate-y-1/2"
+      >
+        <Image src={bannerImage} alt="" fill sizes="362px" />
       </span>
       <span className="relative flex flex-col gap-0.75 pl-6.5 text-text-neutral-inverse">
         <span className="body-1-semibold">
@@ -63,24 +52,6 @@ function GiveawayBanner({ tournamentId, isGuest, isApp }: GiveawayBannerProps) {
             ? '당첨자는 12월 25일(금)에 발표돼요.'
             : '영수증을 스토리에 올리고 응모해 보세요.'}
         </span>
-      </span>
-      <span aria-hidden className="relative ml-2 flex-1 self-stretch opacity-90">
-        {LARGE_SNOW_FLAKES.map(({ left, size, duration, delay, drift }, index) => (
-          <span
-            key={index}
-            className="giveaway-snow-flake"
-            style={
-              {
-                left: `${left}%`,
-                width: size,
-                height: size,
-                animationDuration: `${duration}s`,
-                animationDelay: `${delay}s`,
-                '--snow-drift': `${drift}px`,
-              } as CSSProperties
-            }
-          />
-        ))}
       </span>
     </>
   );

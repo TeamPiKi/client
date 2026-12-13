@@ -1,0 +1,22 @@
+@keyframes christmas-banner-snow-fall {
+  from {
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    transform: translate3d(var(--snow-drift), var(--snow-fall-distance), 0);
+  }
+}
+
+.christmas-banner-snow-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background-color: white;
+  animation: christmas-banner-snow-fall linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-banner-snow-flake {
+    animation: none;
+  }
+}

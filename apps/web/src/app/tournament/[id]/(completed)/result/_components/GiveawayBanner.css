@@ -1,22 +1,25 @@
-@keyframes giveaway-snowfall {
-  from {
-    transform: translate3d(0, -8px, 0);
-  }
-  to {
-    transform: translate3d(var(--snow-drift), 90px, 0);
-  }
-}
-
-.giveaway-snow-flake {
-  position: absolute;
-  top: 0;
-  border-radius: 9999px;
-  background-color: white;
-  animation: giveaway-snowfall linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .giveaway-snow-flake {
-    animation: none;
-  }
+/* The characters and gifts are baked into the background. Keep that area above the snow. */
+.giveaway-banner-foreground {
+  clip-path: polygon(
+    67.5% 34%,
+    68.8% 30%,
+    68.7% 17%,
+    70.6% 17%,
+    71.4% 29%,
+    74.7% 17%,
+    77.6% 16%,
+    80.7% 27%,
+    81.6% 17%,
+    83.2% 17%,
+    83.9% 30%,
+    85% 34%,
+    84.3% 57%,
+    86.1% 49%,
+    87.7% 73%,
+    89.2% 84%,
+    89.3% 100%,
+    70.7% 100%,
+    70.7% 85%,
+    69% 80%
+  );
 }

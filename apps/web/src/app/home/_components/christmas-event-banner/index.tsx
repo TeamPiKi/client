@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 
+import ChristmasBannerSnow from '@/components/common/christmas-banner-snow';
 import { ROUTES } from '@/consts/route';
 
 import bannerBackground from '../../_assets/event-banner-bg.png';
@@ -12,13 +12,6 @@ import GiftFrontTop from '../../_assets/event-banner-gift-front-top.svg';
 import GiftGlow from '../../_assets/event-banner-gift-glow.svg';
 import SantaHat from '../../_assets/event-banner-hat.svg';
 import './ChristmasEventBanner.css';
-import {
-  LARGE_SNOW_FLAKES,
-  SMALL_SNOW_FLAKES,
-  SNOW_FALL_DISTANCE,
-} from './christmasEventBanner.const';
-
-const SNOW_FLAKES = [...SMALL_SNOW_FLAKES, ...LARGE_SNOW_FLAKES];
 
 function ChristmasEventBanner() {
   return (
@@ -35,28 +28,7 @@ function ChristmasEventBanner() {
         className="object-cover object-[50%_52%]"
       />
 
-      <span
-        aria-hidden
-        className="absolute inset-0 opacity-90"
-        style={{ '--snow-fall-distance': `${SNOW_FALL_DISTANCE}px` } as CSSProperties}
-      >
-        {SNOW_FLAKES.map(({ left, size, duration, delay, drift }, index) => (
-          <span
-            key={index}
-            className="christmas-banner-snow-flake"
-            style={
-              {
-                left: `${left}%`,
-                width: size,
-                height: size,
-                animationDuration: `${duration}s`,
-                animationDelay: `${delay}s`,
-                '--snow-drift': `${drift}px`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </span>
+      <ChristmasBannerSnow fallDistance={115} />
 
       <GiftGlow aria-hidden className="absolute top-[51.87px] left-[calc(50%-55.6px)]" />
       <span aria-hidden className="absolute top-[73.84px] left-[calc(50%-35.5px)] h-11.25 w-17.75">
@@ -66,10 +38,7 @@ function ChristmasEventBanner() {
         <GiftFrontTop className="absolute top-[7.97px] left-[5.2px]" />
       </span>
 
-      <span
-        aria-hidden
-        className="absolute top-6.5 left-[calc(50%-148px)] -rotate-[19.52deg]"
-      >
+      <span aria-hidden className="absolute top-6.5 left-[calc(50%-148px)] -rotate-[19.52deg]">
         <SantaHat className="christmas-banner-hat" />
       </span>
 
