@@ -39,7 +39,7 @@ function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryCon
         onOpenChange={nextOpen => !isPending && !isViewingTerms && onOpenChange(nextOpen)}
       >
         <DrawerContent>
-          <DrawerHeader className="gap-1 pb-4">
+          <DrawerHeader className="-mt-2 gap-1 pb-4">
             <DrawerTitle className="heading-2-semibold text-text-neutral-primary">
               응모를 위해 동의가 필요해요
             </DrawerTitle>
@@ -48,7 +48,7 @@ function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryCon
             </DrawerDescription>
           </DrawerHeader>
 
-          <div className="my-2.5 flex h-7 items-center gap-3 px-4">
+          <div className="my-2.5 flex min-h-12.5 items-center gap-3 rounded-xl bg-bg-layer-basement px-4 py-2">
             <Checkbox
               checked={privacyAgreed}
               onCheckedChange={setPrivacyAgreed}
@@ -56,7 +56,8 @@ function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryCon
               className="min-w-0 flex-1"
             >
               <span className="body-2-regular text-text-neutral-primary">
-                {ENTRY_TERMS.privacy.badge} {ENTRY_TERMS.privacy.title}
+                <span className="text-text-accent">{ENTRY_TERMS.privacy.badge}</span>{' '}
+                {ENTRY_TERMS.privacy.title}
               </span>
             </Checkbox>
             <button
@@ -68,7 +69,7 @@ function EntryConsentSheet({ open, onOpenChange, isPending, onSubmit }: EntryCon
             </button>
           </div>
 
-          <div className="pt-4">
+          <div className="pt-4 pb-1.5">
             <Button
               variant="primary"
               size="lg"
