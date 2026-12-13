@@ -14,7 +14,7 @@ import type {
 } from '../_types/giveaway';
 import EntryConsentSheet from './EntryConsentSheet';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@.]+(?:\.[^\s@.]+)*@(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}$/i;
 
 type EntryInfoStepProps = {
   capture: GiveawayCaptureT;
@@ -30,6 +30,7 @@ function EntryInfoStep({ capture, onEntered }: EntryInfoStepProps) {
   const [instagramIdError, setInstagramIdError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [isConsentOpen, setIsConsentOpen] = useState(false);
+  const isEmailValid = EMAIL_PATTERN.test(email.trim());
 
   const { postGiveawayEntryMutation, isPostGiveawayEntryPending } = usePostGiveawayEntry({
     onSuccess: onEntered,
@@ -100,9 +101,7 @@ function EntryInfoStep({ capture, onEntered }: EntryInfoStepProps) {
             setEmailError(null);
           }}
           onBlur={() => {
-            const trimmedEmail = email.trim();
-            if (trimmedEmail && !EMAIL_PATTERN.test(trimmedEmail))
-              setEmailError('이메일 형식을 확인해 주세요');
+            if (email.trim() && !isEmailValid) setEmailError('이메일 형식을 확인해 주세요');
           }}
           placeholder="이메일을 입력해주세요"
           autoCapitalize="none"
@@ -116,7 +115,7 @@ function EntryInfoStep({ capture, onEntered }: EntryInfoStepProps) {
         <Button
           variant="primary"
           size="lg"
-          disabled={!instagramId.trim() || !EMAIL_PATTERN.test(email.trim())}
+          disabled={!instagramId.trim() || !isEmailValid || !!instagramIdError || !!emailError}
           onClick={() => setIsConsentOpen(true)}
         >
           다음

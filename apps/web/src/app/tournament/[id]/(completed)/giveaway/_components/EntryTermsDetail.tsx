@@ -25,13 +25,15 @@ function EntryTermsDetail({ termsKey, onBack, onAgree }: EntryTermsDetailProps) 
       <div className="px-5">
         <Header
           left={<HeaderIcon name="BACK" onClick={onBack} />}
-          center={<h1 className="heading-1-bold text-text-neutral-primary">{title}</h1>}
+          center={
+            <h1 className="heading-1-bold whitespace-nowrap text-text-neutral-primary">{title}</h1>
+          }
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pt-3 pb-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-6 pb-6">
         <div className="flex flex-col gap-2">
-          <p className="body-2-semibold text-text-neutral-primary">{badge}</p>
+          <p className="body-2-semibold text-text-accent">{badge}</p>
           <h2 className="heading-2-semibold text-text-neutral-primary">{title}</h2>
           <p className="body-2-regular text-text-neutral-secondary">
             {description.map(line => (
@@ -42,11 +44,11 @@ function EntryTermsDetail({ termsKey, onBack, onAgree }: EntryTermsDetailProps) 
           </p>
         </div>
 
-        <dl className="flex flex-col gap-4 rounded-2xl bg-bg-layer-basement p-5">
+        <dl className="flex flex-col gap-5 rounded-2xl bg-bg-layer-basement p-5">
           {rows.map(({ label, value }) => (
             <div key={label} className="flex flex-col gap-1">
               <dt className="caption-1-semibold text-text-neutral-secondary">{label}</dt>
-              <dd className="body-2-medium text-text-neutral-primary">
+              <dd className="body-2-semibold text-text-neutral-primary">
                 {value.map(line => (
                   <span key={line} className="block">
                     {line}
@@ -57,7 +59,7 @@ function EntryTermsDetail({ termsKey, onBack, onAgree }: EntryTermsDetailProps) 
           ))}
         </dl>
 
-        <ul className="flex flex-col gap-2 caption-1-regular text-text-neutral-secondary">
+        <ul className="flex flex-col gap-1 caption-1-regular text-text-neutral-secondary">
           {notes.map(note => (
             <li key={note}>· {note}</li>
           ))}
