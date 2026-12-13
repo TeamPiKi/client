@@ -14,7 +14,7 @@ import type {
 } from '../_types/giveaway';
 import EntryConsentSheet from './EntryConsentSheet';
 
-const EMAIL_PATTERN = /^[^\s@]+@(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}$/i;
+const EMAIL_PATTERN = /^[^\s@.]+(?:\.[^\s@.]+)*@(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}$/i;
 
 type EntryInfoStepProps = {
   capture: GiveawayCaptureT;
