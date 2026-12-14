@@ -1,7 +1,9 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { notFound } from 'next/navigation';
 
+import { QUERY_KEYS } from '@/consts/queryKeys';
 import { ROUTES } from '@/consts/route';
 
 import DeleteSavedWishButton from '../../../_common/_components/DeleteSavedWishButton';
@@ -16,11 +18,16 @@ type ExploreWishContentProps = {
 };
 
 function ExploreWishContent({ wishId }: ExploreWishContentProps) {
+  const queryClient = useQueryClient();
+
   const { exploreWishData } = useGetExploreWish(wishId);
   const { postExploreWishMutation, isPostExploreWishPending } = usePostExploreWish();
 
   /** 페이지가 없는 위시를 걸러 내지만 타입상 null 이 남아 한 번 더 막음 */
   if (!exploreWishData) notFound();
+
+  const refetchDetail = () =>
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EXPLORE.WISH(wishId) });
 
   return (
     <ExploreDetailFrame
@@ -28,6 +35,7 @@ function ExploreWishContent({ wishId }: ExploreWishContentProps) {
         <DeleteSavedWishButton
           isInMyWish={exploreWishData.isInMyWish}
           savedWishId={exploreWishData.savedWishId}
+          onDeleteSuccess={refetchDetail}
         />
       }
     >
@@ -37,7 +45,7 @@ function ExploreWishContent({ wishId }: ExploreWishContentProps) {
           <SaveToMyWishCta
             isInMyWish={exploreWishData.isInMyWish}
             isPending={isPostExploreWishPending}
-            onSave={() => postExploreWishMutation(wishId)}
+            onSave={() => postExploreWishMutation(wishId, { onSuccess: refetchDetail })}
             redirectPath={ROUTES.EXPLORE_WISH(wishId)}
           />
         }
