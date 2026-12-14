@@ -25,6 +25,10 @@ export const GUEST_BLOCK_LOCATION = {
   EXPLORE_CARD_SAVE: 'explore_card_save',
   /** 결과 화면 이벤트 응모 배너 */
   GIVEAWAY_BANNER: 'giveaway_banner',
+  /** 프로필 친구 추가 버튼 */
+  PROFILE_FRIEND_ADD: 'profile_friend_add',
+  /** 프로필 더보기 메뉴 */
+  PROFILE_MENU: 'profile_menu',
 } as const;
 
 export type GuestBlockLocationT =
