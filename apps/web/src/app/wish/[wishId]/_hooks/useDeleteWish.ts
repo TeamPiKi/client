@@ -6,6 +6,7 @@ import { ROUTES } from '@/consts/route';
 import { useBackWithFallback } from '@/hooks/useBackWithFallback';
 import { getApiErrorStatus, isGlobalNetError } from '@/utils/apiError';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
+import { syncDeletedWishQueries } from '@/utils/syncDeletedWishQueries';
 
 /** 위시 단건 삭제 */
 export const useDeleteWish = (wishId: number) => {
@@ -14,8 +15,8 @@ export const useDeleteWish = (wishId: number) => {
 
   const { mutate: deleteWishMutation, isPending: isDeleteWishPending } = useMutation({
     mutationFn: () => deleteWish(wishId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['wishlists'] });
+    onSuccess: async () => {
+      await syncDeletedWishQueries(queryClient, [wishId]);
       toast.success('위시 상품이 삭제되었습니다.');
       backWithFallback(ROUTES.WISHLIST);
     },
