@@ -58,10 +58,19 @@ test('볼 수 없는 위시면 서버 404 를 찾을 수 없는 화면으로 보
   await expect(page.getByText('페이지를 찾을 수 없어요')).toBeVisible();
 });
 
-test('내 위시로 담기를 누르면 담기를 요청하고 버튼을 비활성화한다', async ({ page, api }) => {
+test('내 위시로 담기를 누르면 담기를 요청하고 버튼을 비활성화하고 담은 사람 수를 갱신한다', async ({
+  page,
+  api,
+}) => {
   api.post(ENDPOINTS.EXPLORE_WISH_COPY(MOCK_EXPLORE_WISH.wishId), {
     wishId: 9001,
     alreadySaved: false,
+  });
+  api.get(ENDPOINTS.EXPLORE_WISH(MOCK_EXPLORE_WISH.wishId), {
+    ...MOCK_EXPLORE_WISH,
+    saved: true,
+    savedWishId: 9001,
+    savedUserCount: MOCK_EXPLORE_WISH.savedUserCount + 1,
   });
   await page.goto(ROUTES.EXPLORE_WISH(MOCK_EXPLORE_WISH.wishId));
 
@@ -75,12 +84,20 @@ test('내 위시로 담기를 누르면 담기를 요청하고 버튼을 비활�
   await copyRequest;
   await expect(page.getByText('내 위시에 상품을 담았어요')).toBeVisible();
   await expect(page.getByRole('button', { name: '이미 담은 위시예요' })).toBeDisabled();
+  await expect(
+    page.getByText(`${MOCK_EXPLORE_WISH.savedUserCount + 1}명이 담은 상품`)
+  ).toBeVisible();
 });
 
 test('이미 가진 상품이면 이미 있다고 안내한다', async ({ page, api }) => {
   api.post(ENDPOINTS.EXPLORE_WISH_COPY(MOCK_EXPLORE_WISH.wishId), {
     wishId: 1,
     alreadySaved: true,
+  });
+  api.get(ENDPOINTS.EXPLORE_WISH(MOCK_EXPLORE_WISH.wishId), {
+    ...MOCK_EXPLORE_WISH,
+    saved: true,
+    savedWishId: 1,
   });
   await page.goto(ROUTES.EXPLORE_WISH(MOCK_EXPLORE_WISH.wishId));
 

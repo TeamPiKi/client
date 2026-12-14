@@ -73,6 +73,11 @@ test('1위 상세에서 내 위시로 담기를 누르면 1위 후보 담기를 
     MOCK_EXPLORE_PICK.candidateId
   );
   api.post(copyPath, { wishId: 9102, alreadySaved: true });
+  api.get(ENDPOINTS.EXPLORE_PICK(MOCK_EXPLORE_PICK.pickId), {
+    ...MOCK_EXPLORE_PICK,
+    saved: true,
+    savedWishId: 9102,
+  });
   await page.goto(ROUTES.EXPLORE_PICK(MOCK_EXPLORE_PICK.pickId));
 
   const copyRequest = page.waitForRequest(

@@ -1,7 +1,9 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { notFound } from 'next/navigation';
 
+import { QUERY_KEYS } from '@/consts/queryKeys';
 import { ROUTES } from '@/consts/route';
 
 import DeleteSavedWishButton from '../../../_common/_components/DeleteSavedWishButton';
@@ -16,6 +18,8 @@ type ExplorePickContentProps = {
 };
 
 function ExplorePickContent({ pickId }: ExplorePickContentProps) {
+  const queryClient = useQueryClient();
+
   const { explorePickData } = useGetExplorePick(pickId);
   const { postExplorePickCandidateMutation, isPostExplorePickCandidatePending } =
     usePostExplorePickCandidate();
@@ -23,12 +27,16 @@ function ExplorePickContent({ pickId }: ExplorePickContentProps) {
   /** 페이지가 없는 1위를 걸러 내지만 타입상 null 이 남아 한 번 더 막음 */
   if (!explorePickData) notFound();
 
+  const refetchDetail = () =>
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EXPLORE.PICK(pickId) });
+
   return (
     <ExploreDetailFrame
       headerRight={
         <DeleteSavedWishButton
           isInMyWish={explorePickData.isInMyWish}
           savedWishId={explorePickData.savedWishId}
+          onDeleteSuccess={refetchDetail}
         />
       }
     >
@@ -39,7 +47,10 @@ function ExplorePickContent({ pickId }: ExplorePickContentProps) {
             isInMyWish={explorePickData.isInMyWish}
             isPending={isPostExplorePickCandidatePending}
             onSave={() =>
-              postExplorePickCandidateMutation({ pickId, candidateId: explorePickData.candidateId })
+              postExplorePickCandidateMutation(
+                { pickId, candidateId: explorePickData.candidateId },
+                { onSuccess: refetchDetail }
+              )
             }
             redirectPath={ROUTES.EXPLORE_PICK(pickId)}
           />
