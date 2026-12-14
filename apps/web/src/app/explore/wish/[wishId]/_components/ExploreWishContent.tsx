@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { QUERY_KEYS } from '@/consts/queryKeys';
 import { ROUTES } from '@/consts/route';
+import { useBackWithFallback } from '@/hooks/useBackWithFallback';
 
 import DeleteSavedWishButton from '../../../_common/_components/DeleteSavedWishButton';
 import ExploreDetailFrame from '../../../_common/_components/ExploreDetailFrame';
@@ -19,6 +20,7 @@ type ExploreWishContentProps = {
 
 function ExploreWishContent({ wishId }: ExploreWishContentProps) {
   const queryClient = useQueryClient();
+  const backWithFallback = useBackWithFallback();
 
   const { exploreWishData } = useGetExploreWish(wishId);
   const { postExploreWishMutation, isPostExploreWishPending } = usePostExploreWish();
@@ -29,13 +31,22 @@ function ExploreWishContent({ wishId }: ExploreWishContentProps) {
   const refetchDetail = () =>
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EXPLORE.WISH(wishId) });
 
+  const handleDeleteSuccess = (savedWishId: number) => {
+    if (savedWishId === wishId) {
+      backWithFallback(ROUTES.EXPLORE);
+      return;
+    }
+
+    refetchDetail();
+  };
+
   return (
     <ExploreDetailFrame
       headerRight={
         <DeleteSavedWishButton
           isInMyWish={exploreWishData.isInMyWish}
           savedWishId={exploreWishData.savedWishId}
-          onDeleteSuccess={refetchDetail}
+          onDeleteSuccess={handleDeleteSuccess}
         />
       }
     >
