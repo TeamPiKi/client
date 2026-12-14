@@ -169,7 +169,7 @@ GH_JQ_DEFS='
     elif $page != "" then $page
     else "" end;
   def title($page):
-    "fix: " + (([place($page), .title] | map(select(. != "")) | join(" ")) + " 수정"
+    (([place($page), .title] | map(select(. != "")) | join(" ")) + " 수정"
       | gsub("[\r\n]+"; " ") | clip(65));
 '
 
@@ -205,7 +205,8 @@ sync_github_issues() {
       # "not planned" 로 닫은 이슈는 고칠 수 없다고 판단한 것 — 재발해도 다시 열지 않는다
       if [ "$state" = "CLOSED" ] && [ "$(jq -r '.stateReason' <<<"$found")" = "NOT_PLANNED" ]; then
         continue
-      elif [ "$state" = "CLOSED" ]; then
+      # 새 이슈는 Sentry 에서 해결 처리 전이라 GitHub 이슈만 닫힌 상태 — 재발일 때만 다시 연다
+      elif [ "$state" = "CLOSED" ] && [ "$(jq -r '.kind' <<<"$line")" = "regressed" ]; then
         if [ "$DRY_RUN" = "1" ]; then
           echo "[GitHub] #$number 다시 열기 (Sentry $id)"
         elif ! gh issue reopen "$number" --comment "$(jq -r \
