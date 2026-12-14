@@ -20,7 +20,7 @@ LABEL="[${SENTRY_PLATFORM:-WEB}·$STAGE]"
 
 API="https://sentry.io/api/0"
 GH_ISSUE_MAX=10
-# 프론트가 고칠 수 없는 에러 이름 — 쓸데없는 이슈가 생기면 여기에 추가
+# 프론트가 고칠 수 없는 에러라 자동 이슈에서 제외
 GH_ISSUE_EXCLUDE='["ApiError", "AxiosError", "ChunkLoadError"]'
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -88,7 +88,7 @@ fi
 
 LIST_URL="https://$SENTRY_ORG.sentry.io/issues/?project=$PROJECT_ID&environment=$SENTRY_ENV&query=is%3Aunresolved&statsPeriod=24h"
 
-jq --argjson now "$(date +%s)" '
+ISSUE_JQ_DEFS='
   def ts: sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdateiso8601;
   def headline:
     . as $i
@@ -102,9 +102,8 @@ jq --argjson now "$(date +%s)" '
       elif .func != "" then .func
       elif .file != "" then (.file | split("/") | last)
       else .culprit end end;
-  ($now - 86400) as $since
-  | length as $fetched
-  | map({
+  def normalize:
+    {
       id: (.id | tostring),
       title: (.title // "(제목 없음)"),
       message: (.metadata.value // ""),
@@ -117,9 +116,16 @@ jq --argjson now "$(date +%s)" '
         else ((.count // "0") | tonumber) end),
       users: (.userCount // 0),
       firstSeen: ((.firstSeen // "1970-01-01T00:00:00Z") | ts),
+      lastSeen: ((.lastSeen // "1970-01-01T00:00:00Z") | ts),
       substatus: .substatus,
       level: (.level // "error")
-    } | . + {headline: headline, where: where})
+    } | . + {headline: headline, where: where};
+'
+
+jq --argjson now "$(date +%s)" "$ISSUE_JQ_DEFS"'
+  ($now - 86400) as $since
+  | length as $fetched
+  | map(normalize)
   | sort_by(-.events)
   | {
       now: $now,
@@ -132,22 +138,28 @@ jq --argjson now "$(date +%s)" '
 ' "$WORK/issues.json" > "$WORK/classified.json" || fail "이슈 분류 실패"
 
 PAGES='{}'
-while read -r ISSUE_ID; do
-  [[ "$ISSUE_ID" =~ ^[0-9]+$ ]] || continue
-  CODE=$(sentry_get "$WORK/event-$ISSUE_ID.json" \
-    "$API/organizations/$SENTRY_ORG/issues/$ISSUE_ID/events/latest/" \
+fetch_page() {
+  local id="$1" code page
+  [[ "$id" =~ ^[0-9]+$ ]] || return 0
+  if jq -e --arg id "$id" 'has($id)' <<<"$PAGES" >/dev/null; then return 0; fi
+  code=$(sentry_get "$WORK/event-$id.json" \
+    "$API/organizations/$SENTRY_ORG/issues/$id/events/latest/" \
     --data-urlencode "environment=$SENTRY_ENV")
-  is_2xx "$CODE" || continue
-  PAGE=$(jq -r '
+  is_2xx "$code" || return 0
+  page=$(jq -r '
     [(.tags // [])[] | select(.key == "url") | .value][0]
       // [(.tags // [])[] | select(.key == "transaction") | .value][0]
       // ""
     | sub("^[a-z]+://[^/]+"; "") | sub("[?#].*$"; "")
-  ' "$WORK/event-$ISSUE_ID.json" 2>/dev/null) || continue
-  if [ -n "$PAGE" ]; then
-    PAGES=$(jq -c --arg id "$ISSUE_ID" --arg page "$PAGE" '. + {($id): $page}' <<<"$PAGES")
+  ' "$WORK/event-$id.json" 2>/dev/null) || return 0
+  if [ -n "$page" ]; then
+    PAGES=$(jq -c --arg id "$id" --arg page "$page" '. + {($id): $page}' <<<"$PAGES")
   fi
-done < <(jq -r --argjson max "$GH_ISSUE_MAX" '[.new[0:$max][], .regressed[0:$max][], .top[]] | map(.id) | unique | .[]' "$WORK/classified.json")
+}
+
+while read -r ISSUE_ID; do
+  fetch_page "$ISSUE_ID"
+done < <(jq -r '[.new[0:5][], .regressed[0:5][], .top[]] | map(.id) | unique | .[]' "$WORK/classified.json")
 
 if [ "$DRY_RUN" = "1" ]; then
   echo "----- 이슈별 원본 값 (필드 확인용) -----"
@@ -174,25 +186,35 @@ GH_JQ_DEFS='
 '
 
 GH_LINKS='{}'
+# 예약 실행이 몇 시간씩 밀려 24시간 기준이면 실행 사이에 생긴 에러를 놓쳐 7일로 조회
 sync_github_issues() {
-  local targets="$WORK/gh-targets.jsonl" existing="$WORK/gh-existing.json"
-  local line id found state number url title
+  local candidates="$WORK/gh-candidates.json" targets="$WORK/gh-targets.jsonl"
+  local existing="$WORK/gh-existing.json"
+  local code line id found state number url title created=0
 
-  jq -c --argjson max "$GH_ISSUE_MAX" \
-    --argjson exclude "$GH_ISSUE_EXCLUDE" \
-    '[(.new[] | . + {kind: "new"}), (.regressed[] | . + {kind: "regressed"})]
-      | map(select((.level == "error" or .level == "fatal") and (.title as $t | $exclude | index($t) | not)))
-      | .[0:$max] | .[]' \
-    "$WORK/classified.json" > "$targets" || return 1
+  code=$(sentry_get "$candidates" "$API/organizations/$SENTRY_ORG/issues/" \
+    --data-urlencode "project=$PROJECT_ID" \
+    --data-urlencode "environment=$SENTRY_ENV" \
+    --data-urlencode "statsPeriod=24h" \
+    --data-urlencode "groupStatsPeriod=24h" \
+    --data-urlencode "query=is:unresolved lastSeen:-7d" \
+    --data-urlencode "sort=freq" \
+    --data-urlencode "limit=100")
+  is_2xx "$code" || return 1
+
+  jq -c --argjson exclude "$GH_ISSUE_EXCLUDE" "$ISSUE_JQ_DEFS"'
+    map(normalize)
+    | map(select((.level == "error" or .level == "fatal") and (.title as $t | $exclude | index($t) | not)))
+    | .[]' "$candidates" > "$targets" || return 1
   [ -s "$targets" ] || return 0
 
   if [ "$DRY_RUN" != "1" ]; then
     gh label create sentry --color D93F0B --description "Sentry 일간 요약이 자동 생성한 에러 이슈" \
       >/dev/null 2>&1 || true
   fi
-  gh issue list --label sentry --state all --limit 1000 --json number,state,stateReason,url,body \
+  gh issue list --label sentry --state all --limit 1000 --json number,state,stateReason,closedAt,url,body \
     | jq 'map({key: ((.body // "") | capture("<!-- sentry-issue-id: (?<id>[0-9]+) -->") | .id),
-               value: {number, state, stateReason, url}}) | from_entries' > "$existing" || return 1
+               value: {number, state, stateReason, closedAt, url}}) | from_entries' > "$existing" || return 1
 
   while IFS= read -r line; do
     id=$(jq -r '.id' <<<"$line")
@@ -202,11 +224,11 @@ sync_github_issues() {
       state=$(jq -r '.state' <<<"$found")
       number=$(jq -r '.number' <<<"$found")
       url=$(jq -r '.url' <<<"$found")
-      # "not planned" 로 닫은 이슈는 고칠 수 없다고 판단한 것 — 재발해도 다시 열지 않는다
+      # not planned 는 고치지 않기로 한 이슈라 재발해도 다시 열지 않음
       if [ "$state" = "CLOSED" ] && [ "$(jq -r '.stateReason' <<<"$found")" = "NOT_PLANNED" ]; then
         continue
-      # 새 이슈는 Sentry 에서 해결 처리 전이라 GitHub 이슈만 닫힌 상태 — 재발일 때만 다시 연다
-      elif [ "$state" = "CLOSED" ] && [ "$(jq -r '.kind' <<<"$line")" = "regressed" ]; then
+      elif [ "$state" = "CLOSED" ] && jq -e --argjson found "$found" \
+        '.lastSeen > ($found.closedAt // "9999-12-31T00:00:00Z" | fromdateiso8601)' <<<"$line" >/dev/null; then
         if [ "$DRY_RUN" = "1" ]; then
           echo "[GitHub] #$number 다시 열기 (Sentry $id)"
         elif ! gh issue reopen "$number" --comment "$(jq -r \
@@ -215,6 +237,10 @@ sync_github_issues() {
         fi
       fi
     else
+      # 쌓여 있던 미해결 이슈가 한 번에 쏟아지지 않도록 실행당 생성 수 제한
+      [ "$created" -lt "$GH_ISSUE_MAX" ] || continue
+      created=$((created + 1))
+      fetch_page "$id"
       title=$(jq -r --argjson pages "$PAGES" "$GH_JQ_DEFS"' title($pages[.id] // "" | norm)' <<<"$line")
       jq -r --arg label "$LABEL" --argjson pages "$PAGES" "$GH_JQ_DEFS"'
         ($pages[.id] // "" | norm) as $page
@@ -228,6 +254,7 @@ sync_github_issues() {
             "| 페이지 | \(if $page != "" then ($page | code) else "없음" end) |",
             "| 위치 | \(if .where != "" then (.where | clip(120) | code) else "없음" end) |",
             "| 처음 발생 | \(.firstSeen | kst) KST |",
+            "| 마지막 발생 | \(.lastSeen | kst) KST |",
             "| 지난 24시간 | \(.events)회 · 유저 \(.users)명 |",
             "| Sentry | [이슈 열기](\(.link)) |",
             "",
