@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { deleteWishes } from '@/apis/deleteWishes';
 import { isGlobalNetError } from '@/utils/apiError';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
+import { syncDeletedWishQueries } from '@/utils/syncDeletedWishQueries';
 
 export const useDeleteWishes = ({ onSuccess }: { onSuccess?: () => void } = {}) => {
   const queryClient = useQueryClient();
@@ -11,9 +12,7 @@ export const useDeleteWishes = ({ onSuccess }: { onSuccess?: () => void } = {}) 
   const { mutate: deleteWishesMutation, isPending: isDeleteWishesPending } = useMutation({
     mutationFn: deleteWishes,
     onSuccess: (_, wishIds) => {
-      queryClient.invalidateQueries({ queryKey: ['wishlists'] });
-      queryClient.invalidateQueries({ queryKey: ['folders'] });
-      wishIds.forEach(wishId => queryClient.removeQueries({ queryKey: ['wish', wishId] }));
+      void syncDeletedWishQueries(queryClient, wishIds);
       toast.success(`상품 ${wishIds.length}개를 삭제했어요.`);
       onSuccess?.();
     },
