@@ -11,9 +11,14 @@ import { useDeleteExploreSavedWish } from '../_hooks/useDeleteExploreSavedWish';
 type DeleteSavedWishButtonProps = {
   isInMyWish: boolean;
   savedWishId: number | null;
+  onDeleteSuccess?: (savedWishId: number) => void;
 };
 
-function DeleteSavedWishButton({ isInMyWish, savedWishId }: DeleteSavedWishButtonProps) {
+function DeleteSavedWishButton({
+  isInMyWish,
+  savedWishId,
+  onDeleteSuccess,
+}: DeleteSavedWishButtonProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { deleteExploreSavedWishMutation, isDeleteExploreSavedWishPending } =
     useDeleteExploreSavedWish();
@@ -22,7 +27,10 @@ function DeleteSavedWishButton({ isInMyWish, savedWishId }: DeleteSavedWishButto
     if (savedWishId === null) return;
 
     deleteExploreSavedWishMutation(savedWishId, {
-      onSuccess: () => setIsDeleteDialogOpen(false),
+      onSuccess: () => {
+        setIsDeleteDialogOpen(false);
+        onDeleteSuccess?.(savedWishId);
+      },
     });
   };
 

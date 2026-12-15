@@ -1,26 +1,19 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { deleteWish } from '@/apis/deleteWish';
 import { isGlobalNetError } from '@/utils/apiError';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
-
-import { useExploreSavedCache } from './useExploreSavedCache';
+import { syncDeletedWishQueries } from '@/utils/syncDeletedWishQueries';
 
 /** 탐색 하트로 담은 내 위시 삭제 — 탐색 전부터 갖고 있던 상품도 같은 위시라 함께 삭제됨 */
 export const useDeleteExploreSavedWish = () => {
-  const updateSavedCache = useExploreSavedCache();
+  const queryClient = useQueryClient();
 
   const { mutate: deleteExploreSavedWishMutation, isPending: isDeleteExploreSavedWishPending } =
     useMutation({
       mutationFn: deleteWish,
-      onSuccess: async (_, savedWishId) => {
-        /** 같은 상품의 카드는 모두 같은 내 위시 id 를 가져 한 번에 비움 */
-        await updateSavedCache(node => node.savedWishId === savedWishId, {
-          isInMyWish: false,
-          savedWishId: null,
-        });
-      },
+      onSuccess: (_, savedWishId) => syncDeletedWishQueries(queryClient, [savedWishId]),
       onError: error => {
         if (isGlobalNetError(error)) return;
 

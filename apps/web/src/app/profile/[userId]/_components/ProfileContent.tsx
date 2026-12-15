@@ -7,12 +7,16 @@ import { useRef, useState } from 'react';
 import ConfirmDialog from '@/components/common/confirm-dialog';
 import { Header, HeaderIcon } from '@/components/header';
 import Spacing from '@/components/spacing';
+import { ANALYTICS_EVENT } from '@/consts/analytics';
+import { GUEST_BLOCK_LOCATION, type GuestBlockLocationT } from '@/consts/guestBlockLocation';
 import { ROUTES } from '@/consts/route';
 import { useDeleteFriend } from '@/hooks/useDeleteFriend';
 import { useDeleteUserBlock } from '@/hooks/useDeleteUserBlock';
 import { usePostUserBlock } from '@/hooks/usePostUserBlock';
+import { logAnalyticsEvent } from '@/utils/analytics';
 import { cn } from '@/utils/cn';
 import { getLoginPath } from '@/utils/loginRedirect';
+import { setLoginSource } from '@/utils/loginSource';
 
 import { useGetProfile } from '../_hooks/useGetProfile';
 import { usePostFriend } from '../_hooks/usePostFriend';
@@ -36,6 +40,9 @@ function ProfileContent({ userId, isGuest }: ProfileContentProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isBlockDialogOpen, setIsBlockDialogOpen] = useState(false);
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
+  const [loginBlockLocation, setLoginBlockLocation] = useState<GuestBlockLocationT>(
+    GUEST_BLOCK_LOCATION.PROFILE_FRIEND_ADD
+  );
 
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -74,6 +81,18 @@ function ProfileContent({ userId, isGuest }: ProfileContentProps) {
   });
   const { deleteUserBlockMutation, isDeleteUserBlockPending } = useDeleteUserBlock();
 
+  const openLoginDialog = (location: GuestBlockLocationT) => {
+    logAnalyticsEvent(ANALYTICS_EVENT.GUEST_BLOCK_VIEW, { location });
+    setLoginBlockLocation(location);
+    setIsLoginDialogOpen(true);
+  };
+
+  const handleLoginConfirm = () => {
+    logAnalyticsEvent(ANALYTICS_EVENT.GUEST_BLOCK_CTA_CLICK, { location: loginBlockLocation });
+    setLoginSource(loginBlockLocation);
+    router.push(getLoginPath(ROUTES.PROFILE(userId)));
+  };
+
   const handleDialogCloseAutoFocus = (event: Event) => {
     const trigger = menuTriggerRef.current;
     menuTriggerRef.current = null;
@@ -100,7 +119,7 @@ function ProfileContent({ userId, isGuest }: ProfileContentProps) {
                 nickname={profile.nickname}
                 isFriend={isFriend}
                 isGuest={isGuest}
-                onLoginRequired={() => setIsLoginDialogOpen(true)}
+                onLoginRequired={() => openLoginDialog(GUEST_BLOCK_LOCATION.PROFILE_MENU)}
                 onDeleteFriend={trigger => {
                   menuTriggerRef.current = trigger;
                   setIsDeleteDialogOpen(true);
@@ -132,7 +151,9 @@ function ProfileContent({ userId, isGuest }: ProfileContentProps) {
               relation={relation}
               isPending={isPostFriendPending || isDeleteUserBlockPending}
               onAddFriend={() =>
-                isGuest ? setIsLoginDialogOpen(true) : postFriendMutation(userId)
+                isGuest
+                  ? openLoginDialog(GUEST_BLOCK_LOCATION.PROFILE_FRIEND_ADD)
+                  : postFriendMutation(userId)
               }
               onUnblock={() => deleteUserBlockMutation(userId)}
             />
@@ -206,11 +227,15 @@ function ProfileContent({ userId, isGuest }: ProfileContentProps) {
         open={isLoginDialogOpen}
         onOpenChange={setIsLoginDialogOpen}
         title="로그인이 필요해요"
-        description={`로그인하고 '${profile.nickname}'님을 친구로 추가해 보세요.`}
+        description={
+          loginBlockLocation === GUEST_BLOCK_LOCATION.PROFILE_FRIEND_ADD
+            ? `로그인하고 '${profile.nickname}'님을 친구로 추가해 보세요.`
+            : '로그인하고 더 많은 기능을 이용해 보세요.'
+        }
         cancelLabel="그냥 볼래요"
         confirmLabel="로그인하기"
         icon={null}
-        onConfirm={() => router.push(getLoginPath(ROUTES.PROFILE(userId)))}
+        onConfirm={handleLoginConfirm}
         onCloseAutoFocus={handleDialogCloseAutoFocus}
       />
     </main>
