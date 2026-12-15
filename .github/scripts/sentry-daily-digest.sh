@@ -96,7 +96,7 @@ ISSUE_JQ_DEFS='
       then "\($i.title): \($i.message)" else $i.title end;
   # API 에러는 axios·인터셉터 내부 함수라 위치 정보가 없다 — 페이지만 보여준다
   def where:
-    if .title == "ApiError" or .title == "AxiosError" then "" else
+    if .type == "ApiError" or .type == "AxiosError" then "" else
     ([.culprit | capture("data-sentry-component=\"(?<c>[^\"]+)\"") | .c] | first) as $component
     | if $component then $component
       elif .func != "" then .func
@@ -106,6 +106,7 @@ ISSUE_JQ_DEFS='
     {
       id: (.id | tostring),
       title: (.title // "(제목 없음)"),
+      type: (.metadata.type // ""),
       message: (.metadata.value // ""),
       culprit: (.culprit // ""),
       file: (.metadata.filename // ""),
@@ -115,7 +116,8 @@ ISSUE_JQ_DEFS='
         then (.stats["24h"] | map(.[1]) | add // 0)
         else ((.count // "0") | tonumber) end),
       users: (.userCount // 0),
-      firstSeen: ((.firstSeen // "1970-01-01T00:00:00Z") | ts),
+      # 최상위 firstSeen 은 조회 기간 안의 첫 발생이라 전체 기간 값인 lifetime 을 쓴다
+      firstSeen: ((.lifetime.firstSeen // .firstSeen // "1970-01-01T00:00:00Z") | ts),
       lastSeen: ((.lastSeen // "1970-01-01T00:00:00Z") | ts),
       substatus: .substatus,
       level: (.level // "error")
@@ -173,7 +175,7 @@ fi
 # 공개 레포라 본문은 요약만 — 스택·요청 정보는 로그인이 필요한 Sentry 링크로 넘긴다
 GH_JQ_DEFS='
   def clip($n): if length > $n then .[0:$n - 1] + "…" else . end;
-  def norm: gsub("/[0-9]+(?=$|[/\\s?#])"; "/:id") | gsub("/[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}"; "/:id");
+  def norm: gsub("(?<path>(https?://|/)[^\\s?#]*)[?#]\\S*"; .path) | gsub("/[0-9]+(?=$|[/\\s?#])"; "/:id") | gsub("/[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}"; "/:id");
   def code: "`" + (gsub("[\r\n]+"; " ") | gsub("`"; "\u0027") | gsub("\\|"; "\\|")) + "`";
   def kst: . + 32400 | strftime("%Y-%m-%d %H:%M");
   def place($page):
@@ -181,8 +183,8 @@ GH_JQ_DEFS='
     elif $page != "" then $page
     else "" end;
   def title($page):
-    (([place($page), .title] | map(select(. != "")) | join(" ")) + " 수정"
-      | gsub("[\r\n]+"; " ") | clip(65));
+    ([place($page), (.title | norm)] | map(select(. != "")) | join(" ")
+      | gsub("[\r\n]+"; " ") | clip(62)) + " 수정";
 '
 
 GH_LINKS='{}'
@@ -195,16 +197,15 @@ sync_github_issues() {
   code=$(sentry_get "$candidates" "$API/organizations/$SENTRY_ORG/issues/" \
     --data-urlencode "project=$PROJECT_ID" \
     --data-urlencode "environment=$SENTRY_ENV" \
-    --data-urlencode "statsPeriod=24h" \
-    --data-urlencode "groupStatsPeriod=24h" \
+    --data-urlencode "statsPeriod=7d" \
     --data-urlencode "query=is:unresolved lastSeen:-7d" \
     --data-urlencode "sort=freq" \
     --data-urlencode "limit=100")
   is_2xx "$code" || return 1
 
   jq -c --argjson exclude "$GH_ISSUE_EXCLUDE" "$ISSUE_JQ_DEFS"'
-    map(normalize)
-    | map(select((.level == "error" or .level == "fatal") and (.title as $t | $exclude | index($t) | not)))
+    map(normalize + {events: ((.count // "0") | tonumber)})
+    | map(select((.level == "error" or .level == "fatal") and (.type as $t | $exclude | index($t) | not)))
     | .[]' "$candidates" > "$targets" || return 1
   [ -s "$targets" ] || return 0
 
@@ -225,14 +226,12 @@ sync_github_issues() {
       number=$(jq -r '.number' <<<"$found")
       url=$(jq -r '.url' <<<"$found")
       # not planned 는 고치지 않기로 한 이슈라 재발해도 다시 열지 않음
-      if [ "$state" = "CLOSED" ] && [ "$(jq -r '.stateReason' <<<"$found")" = "NOT_PLANNED" ]; then
-        continue
-      elif [ "$state" = "CLOSED" ] && jq -e --argjson found "$found" \
-        '.lastSeen > ($found.closedAt // "9999-12-31T00:00:00Z" | fromdateiso8601)' <<<"$line" >/dev/null; then
+      if [ "$state" = "CLOSED" ] && jq -e --argjson found "$found" \
+        '$found.stateReason != "NOT_PLANNED" and .lastSeen > ($found.closedAt // "9999-12-31T00:00:00Z" | fromdateiso8601)' <<<"$line" >/dev/null; then
         if [ "$DRY_RUN" = "1" ]; then
           echo "[GitHub] #$number 다시 열기 (Sentry $id)"
         elif ! gh issue reopen "$number" --comment "$(jq -r \
-          '"Sentry 재발 감지: 지난 24시간 \(.events)회 · 유저 \(.users)명 · [Sentry](\(.link))"' <<<"$line")" >/dev/null; then
+          '"Sentry 재발 감지: 최근 7일 \(.events)회 · 유저 \(.users)명 · [Sentry](\(.link))"' <<<"$line")" >/dev/null; then
           echo "::warning::GitHub 이슈 #$number 다시 열기 실패"
         fi
       fi
@@ -252,10 +251,10 @@ sync_github_issues() {
             "| 프로젝트 | \($label) |",
             "| 에러 | \(.headline | norm | clip(300) | code) |",
             "| 페이지 | \(if $page != "" then ($page | code) else "없음" end) |",
-            "| 위치 | \(if .where != "" then (.where | clip(120) | code) else "없음" end) |",
+            "| 위치 | \(if .where != "" then (.where | norm | clip(120) | code) else "없음" end) |",
             "| 처음 발생 | \(.firstSeen | kst) KST |",
             "| 마지막 발생 | \(.lastSeen | kst) KST |",
-            "| 지난 24시간 | \(.events)회 · 유저 \(.users)명 |",
+            "| 최근 7일 | \(.events)회 · 유저 \(.users)명 |",
             "| Sentry | [이슈 열기](\(.link)) |",
             "",
             "- 스택 트레이스·요청 정보는 Sentry 링크에서 확인 (팀 계정 로그인 필요)",
@@ -295,12 +294,14 @@ MESSAGE=$(jq -r \
   # 이슈 제목·메시지는 외부 입력 — 링크 라벨 탈출과 서식 깨짐을 이스케이프로 막는다
   def esc: gsub("(?<c>[\\[\\]\\\\`*_~|<>])"; "\\\(.c)");
 
+  def ghLink: if $gh[.id] then " · [#\($gh[.id].number)](<\($gh[.id].url)>)" else "" end;
+
   def itemLine:
     ([($pages[.id] // "" | clip(60)), (.where | clip(80))] | map(select(. != "") | esc)) as $loc
     | "• \(.headline | clip(100) | esc)"
       + (if ($loc | length) > 0 then "\n  📍 \($loc | join(" · "))" else "" end)
       + "\n  \(.events)회 · 유저 \(.users)명 · [Sentry](<\(.link)>)"
-      + (if $gh[.id] then " · [#\($gh[.id].number)](<\($gh[.id].url)>)" else "" end);
+      + ghLink;
 
   def section($title; $items; $max):
     if ($items | length) == 0 then empty
@@ -318,7 +319,8 @@ MESSAGE=$(jq -r \
             ($pages[.value.id] // "") as $page
             | "\(.key + 1). \(.value.headline | clip(60) | esc)"
               + (if $page != "" then " · \($page | clip(40) | esc)" else "" end)
-              + " · \(.value.events)회 · [Sentry](<\(.value.link)>)")))
+              + " · \(.value.events)회 · [Sentry](<\(.value.link)>)"
+              + (.value | ghLink))))
       | join("\n")
     end;
 
