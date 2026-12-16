@@ -44,6 +44,8 @@ const nextConfig = async () => {
       },
     },
     images: {
+      /** TEMP: Vercel 이미지 최적화 한도 소진으로 402 가 나 원본을 그대로 씀 */
+      unoptimized: true,
       remotePatterns: [
         {
           protocol: 'https',
