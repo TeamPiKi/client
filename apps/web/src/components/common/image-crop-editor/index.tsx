@@ -69,7 +69,6 @@ function ImageCropEditor({
 
     const imageId = activeImage.id;
     const cropAreaElement = cropAreaElementRef.current;
-    setIsCropperReady(false);
 
     const cropper = new Cropper(imageElement, {
       viewMode: 1,
@@ -104,6 +103,7 @@ function ImageCropEditor({
     return () => {
       cropAreaElement?.removeAttribute('data-cropping');
       cropper.destroy();
+      setIsCropperReady(false);
     };
   }, [imageElement, activeImage, aspect, cropShape]);
 
