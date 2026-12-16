@@ -1,5 +1,8 @@
 import { toBlob } from 'html-to-image';
 
+import { cropImage, loadImage } from '@/utils/cropImage';
+import { blobToBase64 } from '@/utils/handleImage';
+
 const FILE_NAME = 'piki-receipt.png';
 const MIME = 'image/png';
 const TRANSPARENT_IMAGE =
@@ -7,6 +10,10 @@ const TRANSPARENT_IMAGE =
 
 /** 공유 이미지 가로 폭 (디자인 스펙) — 캡처 대상 실제 폭에 맞춰 pixelRatio 를 역산한다 */
 export const SHARE_IMAGE_WIDTH = 1080;
+
+/** 공유 이미지에서 상품 사진이 차지하는 최대 크기(약 170px)보다 조금 크게 */
+const PRODUCT_IMAGE_SIZE_PX = 180;
+const PRODUCT_IMAGE_TIMEOUT_MS = 10_000;
 
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
   new Promise<T>((resolve, reject) => {
@@ -43,6 +50,45 @@ const waitForAssets = async (element: HTMLElement) => {
   );
 };
 
+const getShrunkImageDataUrl = async (src: string) => {
+  /** 화면용 <img> 가 CORS 헤더 없이 캐시한 응답을 재사용하면 읽기가 막힘 */
+  const response = await fetch(src, { cache: 'reload' });
+  if (!response.ok) throw new Error('RECEIPT_IMAGE_FETCH_FAILED');
+
+  const objectUrl = URL.createObjectURL(await response.blob());
+  try {
+    const { naturalWidth, naturalHeight } = await loadImage(objectUrl);
+    const side = Math.min(naturalWidth, naturalHeight);
+    const centerSquare = {
+      x: (naturalWidth - side) / 2,
+      y: (naturalHeight - side) / 2,
+      width: side,
+      height: side,
+    };
+    const blob = await cropImage(objectUrl, centerSquare, {
+      outputMaxPixels: PRODUCT_IMAGE_SIZE_PX ** 2,
+    });
+    return `data:${blob.type};base64,${await blobToBase64(blob)}`;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+};
+
+/**
+ * 상품 사진을 작은 data URL 로 바꿔 둔다.
+ * NOTE: Safari 는 용량 큰 사진이 든 SVG 를 디코드가 끝나기 전에 그려 사진이 모두 빠짐
+ */
+const inlineProductImages = (element: HTMLElement) =>
+  Promise.all(
+    [...element.querySelectorAll('img')].map(async img => {
+      /** CORS 를 허용하지 않는 쇼핑몰 이미지는 빈 칸으로 두고 캡처는 계속함 */
+      img.src = await withTimeout(getShrunkImageDataUrl(img.src), PRODUCT_IMAGE_TIMEOUT_MS).catch(
+        () => TRANSPARENT_IMAGE
+      );
+      await img.decode().catch(() => null);
+    })
+  );
+
 /**
  * 영수증 DOM 을 PNG blob 으로 캡처한다.
  *
@@ -53,19 +99,13 @@ const waitForAssets = async (element: HTMLElement) => {
  */
 export const captureReceiptImage = async (element: HTMLElement): Promise<Blob> => {
   await waitForAssets(element);
+  await inlineProductImages(element);
 
   const elementWidth = element.offsetWidth || SHARE_IMAGE_WIDTH;
   const pixelRatio = SHARE_IMAGE_WIDTH / elementWidth;
 
   const blob = await toBlob(element, {
     pixelRatio,
-    // cacheBust:true 는 URL 에 query 를 붙여 새 요청을 만드는데, S3 가 CORS 헤더를 일관되게
-    // 안 주면 preflight 가 매번 일어나 차단 위험이 커진다.
-    cacheBust: false,
-    includeQueryParams: true,
-    /** 화면용 <img> 가 CORS 헤더 없이 캐시한 응답을 재사용하면 캡처가 막힘 */
-    fetchRequestInit: { cache: 'reload' },
-    /** CORS 를 허용하지 않는 쇼핑몰 이미지는 빈 칸으로 두고 캡처는 계속함 */
     imagePlaceholder: TRANSPARENT_IMAGE,
     onImageErrorHandler: () => null,
   });
