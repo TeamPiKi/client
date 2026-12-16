@@ -1,5 +1,6 @@
 import { toBlob } from 'html-to-image';
 
+import { RECEIPT_IMAGE_SIZE_PX, getReceiptImageProxyPath } from '@/consts/receiptImage';
 import { cropImage, loadImage } from '@/utils/cropImage';
 import { blobToBase64 } from '@/utils/handleImage';
 
@@ -11,9 +12,8 @@ const TRANSPARENT_IMAGE =
 /** 공유 이미지 가로 폭 (디자인 스펙) — 캡처 대상 실제 폭에 맞춰 pixelRatio 를 역산한다 */
 export const SHARE_IMAGE_WIDTH = 1080;
 
-/** 공유 이미지에서 상품 사진이 차지하는 최대 크기(약 170px)보다 조금 크게 */
-const PRODUCT_IMAGE_SIZE_PX = 180;
-const PRODUCT_IMAGE_TIMEOUT_MS = 10_000;
+const DIRECT_IMAGE_TIMEOUT_MS = 5_000;
+const PROXY_IMAGE_TIMEOUT_MS = 10_000;
 
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
   new Promise<T>((resolve, reject) => {
@@ -50,12 +50,26 @@ const waitForAssets = async (element: HTMLElement) => {
   );
 };
 
-const getShrunkImageDataUrl = async (src: string) => {
-  /** 화면용 <img> 가 CORS 헤더 없이 캐시한 응답을 재사용하면 읽기가 막힘 */
-  const response = await fetch(src, { cache: 'reload' });
+const fetchImageBlob = async (src: string, init: RequestInit) => {
+  const response = await fetch(src, init);
   if (!response.ok) throw new Error('RECEIPT_IMAGE_FETCH_FAILED');
+  return response.blob();
+};
 
-  const objectUrl = URL.createObjectURL(await response.blob());
+/** 직접 읽을 수 있는 사진은 그대로 받고, CORS 를 허용하지 않는 쇼핑몰 사진만 서버를 거친다 */
+const getProductImageBlob = (src: string) =>
+  fetchImageBlob(src, {
+    /** 화면용 <img> 가 CORS 헤더 없이 캐시한 응답을 재사용하면 읽기가 막힘 */
+    cache: 'reload',
+    signal: AbortSignal.timeout(DIRECT_IMAGE_TIMEOUT_MS),
+  }).catch(() =>
+    fetchImageBlob(getReceiptImageProxyPath(src), {
+      signal: AbortSignal.timeout(PROXY_IMAGE_TIMEOUT_MS),
+    })
+  );
+
+const getShrunkImageDataUrl = async (src: string) => {
+  const objectUrl = URL.createObjectURL(await getProductImageBlob(src));
   try {
     const { naturalWidth, naturalHeight } = await loadImage(objectUrl);
     const side = Math.min(naturalWidth, naturalHeight);
@@ -66,7 +80,7 @@ const getShrunkImageDataUrl = async (src: string) => {
       height: side,
     };
     const blob = await cropImage(objectUrl, centerSquare, {
-      outputMaxPixels: PRODUCT_IMAGE_SIZE_PX ** 2,
+      outputMaxPixels: RECEIPT_IMAGE_SIZE_PX ** 2,
     });
     return `data:${blob.type};base64,${await blobToBase64(blob)}`;
   } finally {
@@ -81,10 +95,8 @@ const getShrunkImageDataUrl = async (src: string) => {
 const inlineProductImages = (element: HTMLElement) =>
   Promise.all(
     [...element.querySelectorAll('img')].map(async img => {
-      /** CORS 를 허용하지 않는 쇼핑몰 이미지는 빈 칸으로 두고 캡처는 계속함 */
-      img.src = await withTimeout(getShrunkImageDataUrl(img.src), PRODUCT_IMAGE_TIMEOUT_MS).catch(
-        () => TRANSPARENT_IMAGE
-      );
+      /** 끝내 받지 못한 사진은 빈 칸으로 두고 캡처는 계속함 */
+      img.src = await getShrunkImageDataUrl(img.src).catch(() => TRANSPARENT_IMAGE);
       await img.decode().catch(() => null);
     })
   );
