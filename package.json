@@ -27,7 +27,7 @@
     "prettier-plugin-tailwindcss": "^0.7.2",
     "turbo": "^2.8.21",
     "typescript": "5.9.2",
-    "typescript-eslint": "^8.50.0"
+    "typescript-eslint": "^8.76.0"
   },
   "packageManager": "pnpm@10.17.0",
   "pnpm": {
