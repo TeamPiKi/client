@@ -2,6 +2,8 @@ import { toBlob } from 'html-to-image';
 
 const FILE_NAME = 'piki-receipt.png';
 const MIME = 'image/png';
+const TRANSPARENT_IMAGE =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 /** 공유 이미지 가로 폭 (디자인 스펙) — 캡처 대상 실제 폭에 맞춰 pixelRatio 를 역산한다 */
 export const SHARE_IMAGE_WIDTH = 1080;
@@ -58,14 +60,14 @@ export const captureReceiptImage = async (element: HTMLElement): Promise<Blob> =
   const blob = await toBlob(element, {
     pixelRatio,
     // cacheBust:true 는 URL 에 query 를 붙여 새 요청을 만드는데, S3 가 CORS 헤더를 일관되게
-    // 안 주면 preflight 가 매번 일어나 차단 위험이 커진다. 브라우저 캐시를 활용해 CORS 검증을 줄인다.
+    // 안 주면 preflight 가 매번 일어나 차단 위험이 커진다.
     cacheBust: false,
-    // 상품 이미지는 /_next/image?url=... 로 쿼리에만 차이가 있다. 기본 캐시 키는 쿼리를 잘라내
-    // 모든 상품이 첫 번째 이미지로 그려지므로 쿼리까지 키에 포함시킨다.
     includeQueryParams: true,
-    // mode 를 지정하지 않는다 — 상품 이미지는 /_next/image 프록시라 same-origin 이고,
-    // 'cors' 로 보내면 CORS 헤더가 없는 프록시 응답이 거부돼 캐시 미스일 때만 사진이 빠진다.
-    fetchRequestInit: { cache: 'force-cache' },
+    /** 화면용 <img> 가 CORS 헤더 없이 캐시한 응답을 재사용하면 캡처가 막힘 */
+    fetchRequestInit: { cache: 'reload' },
+    /** CORS 를 허용하지 않는 쇼핑몰 이미지는 빈 칸으로 두고 캡처는 계속함 */
+    imagePlaceholder: TRANSPARENT_IMAGE,
+    onImageErrorHandler: () => null,
   });
   if (!blob) throw new Error('영수증 이미지 변환 실패');
 
