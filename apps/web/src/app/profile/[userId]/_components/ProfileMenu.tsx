@@ -39,7 +39,7 @@ function ProfileMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const isItemSelectedRef = useRef(false);
 
-  const handleSelect = (callback: (trigger: HTMLButtonElement | null) => void) => () => {
+  const handleSelect = (callback: (trigger: HTMLButtonElement | null) => void) => {
     isItemSelectedRef.current = true;
     callback(triggerRef.current);
   };
@@ -70,16 +70,16 @@ function ProfileMenu({
         }}
       >
         {isFriend && (
-          <DropdownMenuItem onSelect={handleSelect(onDeleteFriend)}>
+          <DropdownMenuItem onSelect={() => handleSelect(onDeleteFriend)}>
             <TrashIconFill aria-hidden />
             친구 삭제하기
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={handleSelect(onBlock)}>
+        <DropdownMenuItem onSelect={() => handleSelect(onBlock)}>
           <BlockIconFill aria-hidden />
           차단하기
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={handleSelect(onReport)}>
+        <DropdownMenuItem onSelect={() => handleSelect(onReport)}>
           <EmergencyIconFill aria-hidden />
           신고하기
         </DropdownMenuItem>
