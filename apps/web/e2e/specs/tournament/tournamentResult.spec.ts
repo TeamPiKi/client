@@ -1,9 +1,11 @@
 import { WEBVIEW_UA_TOKEN } from '@piki/core';
 
 import { ENDPOINTS } from '@/consts/api';
+import { getReceiptImageProxyPath } from '@/consts/receiptImage';
 
 import { expect, test } from '@e2e/fixtures/mockApiFixture';
 import { applyGuestToken } from '@e2e/helpers/guestToken';
+import { MOCK_IMAGE_MAP, MOCK_IMAGE_URLS } from '@e2e/mocks/images';
 import { MOCK_GUEST_ME, MOCK_MEMBER_ME } from '@e2e/mocks/me';
 import {
   MOCK_TOURNAMENT_COMPLETED,
@@ -63,6 +65,32 @@ test('웹 브라우저에서는 공유 시트에 스토리 공유 버튼이 없�
 
   await expect(page.getByRole('button', { name: '공유하기', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '스토리로 바로 공유하기' })).toBeHidden();
+});
+
+test('상품 사진을 직접 읽지 못하면 서버를 거쳐 공유 이미지를 만든다', async ({ page, api }) => {
+  api.get(ENDPOINTS.USER, MOCK_MEMBER_ME);
+  api.get(ENDPOINTS.TOURNAMENT(3), MOCK_TOURNAMENT_COMPLETED);
+
+  /** 화면에는 보이지만 CORS 를 허용하지 않는 쇼핑몰 사진을 흉내낸다 */
+  await page.route(MOCK_IMAGE_URLS.product, route =>
+    route.request().resourceType() === 'image' ? route.fallback() : route.abort()
+  );
+  await page.route('**/api/receipt-image?**', route =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: MOCK_IMAGE_MAP[MOCK_IMAGE_URLS.product],
+    })
+  );
+
+  await page.goto('/tournament/3/result');
+
+  const proxyRequest = page.waitForRequest(request =>
+    request.url().includes(getReceiptImageProxyPath(MOCK_IMAGE_URLS.product))
+  );
+  await page.getByRole('button', { name: '영수증 공유' }).click();
+  await proxyRequest;
+
+  await expect(page.getByAltText('영수증 미리보기')).toBeVisible();
 });
 
 test.describe('앱(웹뷰) 환경', () => {
