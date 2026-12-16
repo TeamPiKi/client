@@ -10,6 +10,11 @@ const nextConfig = async () => {
     env: {
       NEXT_PUBLIC_WEB_VERSION: webVersion ?? '',
     },
+    /** next dev 가 AGENTS.md 를 자동 생성하지 않게 함 */
+    agentRules: false,
+    experimental: {
+      agentUpgrade: false,
+    },
     turbopack: {
       rules: {
         '*.svg': {
