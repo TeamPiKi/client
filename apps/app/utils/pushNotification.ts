@@ -55,7 +55,7 @@ export const requestPushPermission = async (): Promise<boolean> => {
     );
     return result === PermissionsAndroid.RESULTS.GRANTED;
   }
-  const authStatus = await requestPermission(messaging);
+  const authStatus = await requestPermission(messaging).catch(() => AuthorizationStatus.DENIED);
 
   return (
     authStatus === AuthorizationStatus.AUTHORIZED || authStatus === AuthorizationStatus.PROVISIONAL
