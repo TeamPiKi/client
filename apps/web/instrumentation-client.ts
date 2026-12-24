@@ -38,4 +38,31 @@ Sentry.init({
   ],
 });
 
+/** NOTE: 이미지 엑박뜨는 경우 에러 확인하기 위해 추가 */
+const getOwnImagePath = (img: HTMLImageElement) => {
+  const url = new URL(img.currentSrc || img.src, window.location.href);
+  if (url.origin !== window.location.origin) return null;
+  if (url.pathname.startsWith('/_next/static/')) return url.pathname;
+  const optimizedSrc = url.searchParams.get('url');
+  if (url.pathname === '/_next/image' && optimizedSrc?.startsWith('/')) return optimizedSrc;
+  return null;
+};
+
+window.addEventListener(
+  'error',
+  ({ target }) => {
+    if (!(target instanceof HTMLImageElement)) return;
+    const imagePath = getOwnImagePath(target);
+    if (!imagePath) return;
+
+    Sentry.captureMessage('image_load_error', {
+      level: 'error',
+      fingerprint: ['image-load-error', imagePath],
+      tags: { type: 'image_load_error' },
+      extra: { src: target.currentSrc || target.src, isOnline: navigator.onLine },
+    });
+  },
+  true
+);
+
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
