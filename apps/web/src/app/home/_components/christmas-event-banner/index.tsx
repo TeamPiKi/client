@@ -4,7 +4,7 @@ import Link from 'next/link';
 import ChristmasBannerSnow from '@/components/common/christmas-banner-snow';
 import { ROUTES } from '@/consts/route';
 
-import bannerBackground from '../../_assets/event-banner-bg.png';
+import bannerBackground from '../../_assets/event-banner-bg.jpg';
 import GiftBackBottom from '../../_assets/event-banner-gift-back-bottom.svg';
 import GiftBackTop from '../../_assets/event-banner-gift-back-top.svg';
 import GiftFrontBottom from '../../_assets/event-banner-gift-front-bottom.svg';
