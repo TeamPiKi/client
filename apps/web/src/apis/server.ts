@@ -8,11 +8,13 @@ import { CLIENT_TYPE } from '@/consts/webBridge';
 import type { ApiErrorResponseT } from '@/types/api';
 import { captureApiError } from '@/utils/captureError';
 import { getLoginPath } from '@/utils/loginRedirect';
+import { kakaoImageResponseTransformers } from '@/utils/secureKakaoImageUrl';
 import { isWebview } from '@/utils/webBridge';
 
 // 서버 컴포넌트 전용 인스턴스
 export const serverApi = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
+  transformResponse: kakaoImageResponseTransformers,
 });
 
 const isAuthRequest = (url?: string) => {
