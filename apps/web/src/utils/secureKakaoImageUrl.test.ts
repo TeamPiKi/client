@@ -18,6 +18,11 @@ describe('secureKakaoImageUrls', () => {
     ).toBe('["https://k.kakaocdn.net/a.jpg","https://img1.kakaocdn.net/b.jpg"]');
   });
 
+  it('문자열 값 안에서 따옴표로 감싼 주소는 그대로 둔다', () => {
+    const body = String.raw`{"memo":"상품 설명 \"http://k.kakaocdn.net/a.jpg\""}`;
+    expect(secureKakaoImageUrls(body)).toBe(body);
+  });
+
   it('주소 안쪽 쿼리에 든 http 주소는 그대로 둔다', () => {
     const body = '"https://img1.kakaocdn.net/thumb/?fname=http://t1.kakaocdn.net/a.jpeg"';
     expect(secureKakaoImageUrls(body)).toBe(body);
