@@ -13,10 +13,12 @@ import { deleteCookie, getCookie } from '@/utils/cookie';
 import { handleSessionExpired } from '@/utils/handleSessionExpired';
 import { getLoginPath } from '@/utils/loginRedirect';
 import { refreshClientToken } from '@/utils/refreshClientToken';
+import { kakaoImageResponseTransformers } from '@/utils/secureKakaoImageUrl';
 import { WebBridge, isWebview } from '@/utils/webBridge';
 
 export const clientApi = axios.create({
   withCredentials: true,
+  transformResponse: kakaoImageResponseTransformers,
 });
 
 /** 로그인 요청 — 아직 세션이 없어 refresh 가 성공할 수 없고, 401 도 세션 만료가 아니라 로그인 실패다 */
